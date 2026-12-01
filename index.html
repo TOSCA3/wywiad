@@ -235,9 +235,10 @@ body.locked .top,body.locked main{visibility:hidden}
   <section class="view" id="v-podsumowanie" hidden>
     <div>
       <h1>Podsumowanie wywiadu</h1>
-      <p class="lead">Tekst składa się sam z tego, co zaznaczysz. Możesz go tu poprawić przed skopiowaniem, ale poprawki nie wracają do formularza, a „Odśwież z formularza” je nadpisze. „Kopiuj prosty tekst” daje wiersz po wierszu, bez list i ramek, tylko z pogrubieniem i podkreśleniem. Formatowanie zostaje tam, gdzie pole je obsługuje (Word, Google Docs, edytory z formatowaniem); w polu czysto tekstowym znika, a „NEGUJE” zostaje wielkimi literami.</p>
+      <p class="lead">Tekst składa się sam z tego, co zaznaczysz. Możesz go tu poprawić: poprawki zapisują się razem z wywiadem i zostają po przejściu do innych zakładek. Nie wracają do formularza; „Odśwież z formularza” wstawia tekst od nowa (można to cofnąć). „Kopiuj prosty tekst” daje wiersz po wierszu, bez list i ramek, tylko z pogrubieniem i podkreśleniem. Formatowanie zostaje tam, gdzie pole je obsługuje (Word, Google Docs, edytory z formatowaniem); w polu czysto tekstowym znika, a „NEGUJE” zostaje wielkimi literami.</p>
       <div id="missing"></div>
       <div class="btns"><button class="btn pri" id="copy">Kopiuj z listami</button><button class="btn" id="copyflat">Kopiuj prosty tekst</button><button class="btn ghost" id="regen">Odśwież z formularza</button><span class="note" id="copied" role="status"></span></div>
+      <div id="sumnote"></div>
       <div id="sum" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Tekst podsumowania" spellcheck="false"></div>
     </div>
   </section>
@@ -1323,7 +1324,12 @@ const missing=()=>{const m=[],c=cur();SEC.filter(s=>(s.req||s.must)&&visible(s)&
  SEC.forEach(s=>s.items.forEach(i=>{if(i.id&&must55(i)&&!filled(i))m.push([s.t,[i.t+' (≥55 r.ż.)']])}));
  chosen().forEach(p=>{const x=p.sec.items.filter(i=>i.rf&&iv(i)&&!filled(i)).map(i=>i.t);if(x.length)m.push([`Czerwone flagi, ${p.title} (spoza skryptu)`,x])});return m};
 let SUMTXT='',EDITED=0;
-const renderSum=()=>{const N=summary();$('sum').innerHTML=sumHTML(N);SUMTXT=sumText(N);EDITED=0;const m=missing();
+let SUMBASE='',SUMT=0,SUMD=null;
+const sumNote=()=>{const d=cur();$('sumnote').innerHTML=d.sumEd&&d.sumBase!==SUMBASE?'<div class="miss"><b>Formularz zmienił się po Twoich ręcznych poprawkach.</b> Widzisz wersję z poprawkami, bez nowych danych. „Odśwież z formularza” wstawi nowe dane w miejsce poprawek (będzie można cofnąć).</div>':d.sumEd?'<p class="note">Widzisz tekst z Twoimi ręcznymi poprawkami.</p>':d.sumPrev?'<p class="note">Tekst wstawiony od nowa z formularza. <button class="btn ghost" id="sumundo">Cofnij: przywróć moje poprawki</button></p>':''};
+const renderSum=(force)=>{if(SUMT)sumStore();const N=summary(),d=cur(),gen=sumHTML(N);SUMD=d;SUMTXT=sumText(N);SUMBASE=gen;
+ if(force===true&&d.sumEd){d.sumPrev=d.sumEd;d.sumPrevBase=d.sumBase;delete d.sumEd;delete d.sumBase;save()}
+ if(d.sumEd){$('sum').innerHTML=d.sumEd;EDITED=1}else{$('sum').innerHTML=gen;EDITED=0}
+ sumNote();const m=missing();
  $('missing').innerHTML=m.length?`<div class="miss"><b>Brakuje w wywiadzie</b> <span class="note">pogrubione elementy skryptu i niezapytane czerwone flagi</span><ul>${m.map(x=>`<li><b>${esc(x[0])}:</b> ${x[1].map(esc).join(', ')}</li>`).join('')}</ul></div>`:'<p class="note">Wszystkie pogrubione elementy poza układami są uzupełnione.</p>'};
 const CWHERE=id=>{const w=[];Object.entries(PCALC).forEach(([p,ids])=>{if(ids.includes(id))w.push(PATHS.find(x=>x.id===p).title)});if(SCALC.subst.includes(id))w.push('używki');if(SCALC.physio.includes(id))w.push('czynności fizjologiczne');return w.join(', ')};
 const renderCalcs=()=>{$('calclist').innerHTML=Object.keys(CALCS).map(id=>`<p class="note cwhere">Przy: ${esc(CWHERE(id))}</p>${calcHTML(id)}`).join('')};
@@ -1396,8 +1402,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(act==='open'){DB.cur=ds.id;SECI='intro';persist();view('wywiad')}
  if(act==='del'){if(delArm!==ds.id){delArm=ds.id;b.textContent='Na pewno usunąć?';return}delArm=null;DB.list=DB.list.filter(x=>x.id!==ds.id);if(!DB.list.length)DB.list.push(blank());if(!DB.list.some(x=>x.id===DB.cur))DB.cur=DB.list[0].id;persist();renderList();renderTop()}
 });
-$('regen').onclick=renderSum;
-const APPV='2026-11-25.1',APPDATE='25.11.2026';
+$('regen').onclick=()=>renderSum(true);
+$('sumnote').addEventListener('click',e=>{if(e.target.id!=='sumundo')return;const d=cur();if(!d.sumPrev)return;d.sumEd=d.sumPrev;d.sumBase=d.sumPrevBase;delete d.sumPrev;delete d.sumPrevBase;save();renderSum()});
+const APPV='2026-12-01.1',APPDATE='01.12.2026';
 const ioMsg=t=>{$('iomsg').textContent=t};
 const exportAll=async()=>{const data={app:'wywiad-labnuk',format:1,exported:new Date().toISOString(),list:DB.list};
  const name=`wywiady-${new Date().toISOString().slice(0,10)}.json`;const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
@@ -1423,7 +1430,10 @@ const checkUpd=async()=>{ioMsg('Sprawdzam…');try{const t=await fetch('index.ht
  if(SWREG)await SWREG.update().catch(()=>{});
  if(v&&v!==APPV){ioMsg('Pobieram wersję '+v+'…');setTimeout(()=>location.reload(),600)}else ioMsg(v?'Masz najnowszą wersję ('+APPV+').':'Brak połączenia z internetem.')}catch(e){ioMsg('Brak połączenia z internetem.')}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-$('sum').addEventListener('input',()=>{EDITED=1});
+const sumStore=()=>{clearTimeout(SUMT);SUMT=0;const d=SUMD;if(!d)return;d.sumEd=$('sum').innerHTML;if(!d.sumBase)d.sumBase=SUMBASE;delete d.sumPrev;delete d.sumPrevBase;d.up=Date.now();persist()};
+$('sum').addEventListener('input',()=>{EDITED=1;clearTimeout(SUMT);SUMT=setTimeout(sumStore,300)});
+$('sum').addEventListener('blur',()=>{if(EDITED)sumStore()});
+window.addEventListener('pagehide',()=>{if(SUMT&&EDITED)sumStore()});
 const upNeg=t=>t.replace(/(^|\n)Neguje( w rodzinie)?:/g,(m,a,b)=>a+'NEGUJE'+(b?' W RODZINIE':'')+':');
 const copyOut=async(html,txt,el)=>{let ok=false;
  try{if(window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);ok=true}}catch(e){}
