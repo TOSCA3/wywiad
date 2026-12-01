@@ -1094,7 +1094,7 @@ const DOSEU=['mg','µg','g','j.m.','ml','kropli','dawki wziewne','%'];
 const MEDQ=[['f','Jak często','1× dziennie|2× dziennie|3× dziennie|rano|wieczorem|doraźnie|co tydzień',1],['s','Stosuje od','<1 roku|1–5 lat|>5 lat',1],['w','Kto przepisał','lekarz rodzinny|kardiolog|inny specjalista|szpital|sam (bez recepty)',1]];
 const PQ={sex:['Płeć','kobieta|mężczyzna',1],mar:['Stan cywilny','',1],place:['Miejsce zamieszkania','miasto|wieś',1],
  job:['Zawód','pracownik biurowy|pracownik fizyczny|nauczyciel|kierowca|rolnik|ochrona zdrowia|student|uczeń|emeryt|rencista|bezrobotny',1],
- life:['Tryb życia','siedzący|umiarkowanie aktywny|aktywny|praca siedząca|praca fizyczna|praca zmianowa'],
+ life:['Tryb życia','siedzący|umiarkowanie aktywny|aktywny',1],
  ex:['Ćwiczenia, aktywność fizyczna','nie ćwiczy|okazjonalnie|1–2 razy w tygodniu|≥3 razy w tygodniu|codziennie',1],
  exk:['Rodzaj aktywności','spacery|bieganie|rower|siłownia|pływanie|sporty drużynowe|joga, pilates|taniec|prace w ogrodzie'],
  goal:['Cel wizyty','nowe dolegliwości|kontrola choroby przewlekłej|recepta na leki przewlekłe|zaświadczenie|skierowanie|wyniki badań'],
@@ -1183,12 +1183,11 @@ const pNote=k=>{const v=cur().p[k+'_n']||'';return v||cur().p[k+'_o']?`<input ty
 const pGrp=(k,note)=>{const o=(k==='mar'?MAR[SEX()]:PQ[k][1]).split('|');if(!note)return grpHTML('p|'+k,PQ[k][0],o,PQ[k][2]);
  return `<div class="cg"><span class="cl">${esc(PQ[k][0])}</span><div>${chipsHTML('p|'+k,o,PQ[k][2],getArr('p|'+k))}${pNote(k)}</div></div>`};
 const bmiLine=()=>{const r=bmiOf(cst('bmi'));return r?`${fnum(r.b)} kg/m², ${r.cat}`:'–'};
+const envHTML=()=>`<h2>Dane społeczne</h2><div class="det" style="padding:0">${pGrp('mar',1)}${pGrp('place',1)}${pGrp('job',1)}</div><h2>Tryb życia</h2><div class="det" style="padding:0">${pGrp('life',1)}${pGrp('ex',1)}${pGrp('exk',1)}</div><h2>Praca i warunki życia</h2>`;
 const introHTML=()=>{const p=cur().p;return `<h2>Dane pacjenta</h2>
  ${pGrp('sex')}
  <div class="flds" style="margin:10px 0"><label class="f">Wiek (lata)<input type="number" inputmode="numeric" data-p="age" id="p-age" value="${esc(p.age)}"></label><label class="f">lub data urodzenia${dmyInput('p|dob',p.dob,'p-dob')}<span class="hint" style="font-size:13px">Przy wpisanym wieku wystarczą dzień i miesiąc</span></label><label class="f">Inicjały<input type="text" data-p="name" id="p-name" value="${esc(p.name)}" autocapitalize="characters"></label><label class="f">Data wywiadu${dmyInput('p|date',p.date,'p-date')}</label></div>
- <div class="det" style="padding:0">${pGrp('mar',1)}${pGrp('place',1)}${pGrp('job',1)}</div>
  <div class="flds" style="margin:10px 0"><label class="f">Masa ciała (kg)<input type="number" inputmode="decimal" data-bmi="w" id="p-w" value="${esc(cst('bmi').w||'')}"></label><label class="f">Wzrost (cm)<input type="number" inputmode="decimal" data-bmi="h" id="p-h" value="${esc(cst('bmi').h||'')}"></label><div class="f" style="display:flex;flex-direction:column;gap:6px"><span>BMI (wskaźnik masy ciała)</span><b id="introbmi" style="padding:12px 0;font-size:17px">${bmiLine()}</b></div></div>
- <div class="det" style="padding:0">${pGrp('life',1)}${pGrp('ex',1)}${pGrp('exk',1)}</div>
  <h2>Powód zgłoszenia</h2><div class="det" style="padding:0">${pGrp('goal',1)}${pGrp('where',1)}</div>
  <h2>Przebieg wstępu</h2>`};
 const ccHTML=()=>cur().cc.map((c,x)=>`<div class="card"><div class="hd"><b>Dolegliwość ${x+1}</b>${cur().cc.length>1?`<button class="btn ghost" data-act="delcc" data-x="${x}">Usuń</button>`:''}</div>
@@ -1229,7 +1228,7 @@ const secHTML=s=>{const F=flow(),vi=F.all.indexOf(s),prev=F.all[vi-1],next=F.all
  const u55=s.id==='uro'&&age()>=55?`Pacjent ma ≥55 lat: ${SEX()==='K'?'zapytaj o nietrzymanie moczu':SEX()==='M'?'zapytaj o trudności z oddawaniem moczu':'zapytaj kobiety o nietrzymanie, mężczyzn o trudności z oddawaniem moczu'} niezależnie od dolegliwości.`:'';
  return `<div class="sechead"><h1>${esc(s.t)}<span class="en">${esc(s.en)}</span></h1>${bulkHTML(s)}</div>
  ${lead?`<p class="lead">${lead}</p>`:''}${u55?`<p class="lead">${u55}</p>`:''}
- ${s.pw&&s.pw.id==='psych'?psySafety():''}${s.id==='physio'?psyToggle():''}
+ ${s.pw&&s.pw.id==='psych'?psySafety():''}${s.id==='physio'?psyToggle():''}${s.id==='env'?envHTML():''}
  ${s.sp==='intro'?introHTML():s.sp==='cc'?ccHTML():s.sp==='meds'?medsHTML():''}
  <div class="rows">${s.items.map(itemHTML).join('')}</div>
  ${calcsBlock(s.pw?PCALC[s.pw.id]:SCALC[s.id])}
@@ -1279,8 +1278,7 @@ const summary=()=>{const d=cur(),p=d.p,a=age(),N=[],j=v=>(v||[]).join(', ');
  const ch=chosen(),rfp=ch.flatMap(p=>p.sec.items).filter((i,n,a)=>i.rf&&iv(i)&&a.indexOf(i)===n&&ans(i.id).v==='+');
  if(rfp.length)N.push({t:'flag',label:'CZERWONE FLAGI',s:rfp.map(fmtPos).join('; ')});
  N.push({t:'p',s:[`${SEX()==='K'?'Pacjentka':SEX()==='M'?'Pacjent':'Pacjent(ka)'}${p.name?' '+p.name:''}`,a!=null?`lat ${a}`:'',(p.place||[]).length?`mieszka ${one(p.place)==='wieś'?'na wsi':'w mieście'}${p.place_n?` (${p.place_n.trim()})`:''}`:p.place_n?`miejsce zamieszkania: ${p.place_n.trim()}`:'',cn('mar'),cn('job')?`zawód: ${cn('job')}`:''].filter(Boolean).join(', ')+'.'});
- {const st=cst('bmi'),r=bmiOf(st),bw=[st.w?`masa ciała ${String(st.w).replace('.',',')} kg`:'',st.h?`wzrost ${st.h} cm`:'',r?`BMI ${fnum(r.b)} kg/m² (${r.cat})`:''].filter(Boolean);if(bw.length)N.push({t:'kv',label:'Antropometria',s:bw.join(', ')+'.'});
-  const lf=[cn('life'),cn('ex')?`ćwiczenia: ${cn('ex')}`:'',cn('exk')?`rodzaj aktywności: ${cn('exk')}`:''].filter(Boolean);if(lf.length)N.push({t:'kv',label:'Tryb życia',s:lf.join('; ')+'.'})}
+ {const st=cst('bmi'),r=bmiOf(st),bw=[st.w?`masa ciała ${String(st.w).replace('.',',')} kg`:'',st.h?`wzrost ${st.h} cm`:'',r?`BMI ${fnum(r.b)} kg/m² (${r.cat})`:''].filter(Boolean);if(bw.length)N.push({t:'kv',label:'Antropometria',s:bw.join(', ')+'.'});}
  if(cn('goal'))N.push({t:'kv',label:'Cel wizyty',s:cn('goal')+'.'});
  const cc=d.cc.filter(c=>(c.typ||[]).length);
  if(cc.length){N.push({t:'h',s:'Główne dolegliwości'});N.push({t:'ol',items:cc.map(c=>{const ty=c.typ[0]==='inne'?(c.other||'inna dolegliwość'):c.typ[0];
@@ -1298,7 +1296,10 @@ const summary=()=>{const d=cur(),p=d.p,a=age(),N=[],j=v=>(v||[]).join(', ');
  else if(ans('nomeds').v){N.push({t:'h',s:'Leki'});N.push({t:'p',s:'Leków na stałe nie przyjmuje.'})}
  N.push(...block(SB('meds').items,'Inne leki'));
  const ph=SB('physio').items,gi=ph.findIndex(i=>i.g);N.push(...block(ph.slice(0,gi),'Czynności fizjologiczne'),...block(ph.slice(gi+1),'Aspekty psychologiczne'));
- [['subst','Używki'],['past','Choroby przebyte'],['env','Wywiad środowiskowy'],['fam','Wywiad rodzinny']].forEach(([id,l])=>N.push(...block(SB(id).items,l,id==='fam')));
+ [['subst','Używki'],['past','Choroby przebyte'],['env','Wywiad środowiskowy'],['fam','Wywiad rodzinny']].forEach(([id,l])=>{const B=block(SB(id).items,l,id==='fam');
+  if(id==='env'){const lf=[cn('life'),cn('ex')?`ćwiczenia: ${cn('ex')}`:'',cn('exk')?`rodzaj aktywności: ${cn('exk')}`:''].filter(Boolean);
+   if(lf.length){const kv={t:'kv',label:'Tryb życia',s:lf.join('; ')+'.'};if(!B.length)B.push({t:'h',s:l});B.splice(1,0,kv)}}
+  N.push(...B)});
  N.push(...calcNodes());
  return N};
 const it2=x=>x.det?`${x.name} (${x.det})`:x.name;
@@ -1412,7 +1413,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 });
 $('regen').onclick=()=>renderSum(true);
 $('sumnote').addEventListener('click',e=>{if(e.target.id!=='sumundo')return;const d=cur();if(!d.sumPrev)return;d.sumEd=d.sumPrev;d.sumBase=d.sumPrevBase;delete d.sumPrev;delete d.sumPrevBase;save();renderSum()});
-const APPV='2026-12-01.2',APPDATE='01.12.2026';
+const APPV='2026-12-01.3',APPDATE='01.12.2026';
 const ioMsg=t=>{$('iomsg').textContent=t};
 const exportAll=async()=>{const data={app:'wywiad-labnuk',format:1,exported:new Date().toISOString(),list:DB.list};
  const name=`wywiady-${new Date().toISOString().slice(0,10)}.json`;const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
