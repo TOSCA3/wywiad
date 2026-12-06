@@ -343,6 +343,35 @@ textarea,input[type=text],input[type=number],input[type=date],input[type=passwor
 /* pointer (trackpad/mouse) hover feedback */
 :root{--hov:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08))}
 @media (hover:hover){.chip:hover,.btn:hover,.homebtn:hover,.secnav button:hover,.case .tabs button:hover,.yn button:hover,.crit:hover,.tmain:hover,.settings summary:hover,.chips button:hover{background-image:linear-gradient(var(--hov),var(--hov))}}
+
+/* forms: inputs share one baseline; hints sit under the field */
+.flds{align-items:start}
+label.f{align-content:start;grid-auto-rows:min-content}
+/* summary & scales: one column width for header text and content */
+#v-podsumowanie>div,#v-skale>div{max-width:980px}
+#v-podsumowanie .lead,#v-skale .lead{max-width:none}
+#sum{max-width:none}
+details.help{margin:-4px 0 12px;font-size:.88rem;color:var(--mute)}
+details.help summary{cursor:pointer;color:var(--pen);min-height:44px;display:flex;align-items:center;list-style:none}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary::after{content:'›';margin-left:6px;transition:transform .15s}
+details.help[open] summary::after{transform:rotate(90deg)}
+details.help p{margin:0 0 8px}
+details.miss{padding:0;background:var(--redbg);border:1.5px solid var(--red);border-radius:14px}
+details.miss summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:12px 44px 12px 16px;min-height:48px;position:relative}
+details.miss summary::-webkit-details-marker{display:none}
+details.miss summary::after{content:'›';position:absolute;right:16px;top:8px;font-size:1.4rem;color:var(--red);transition:transform .15s}
+details.miss[open] summary::after{transform:rotate(90deg)}
+details.miss summary .note{font-size:.8rem}
+details.miss ul{margin:0;padding:0 16px 14px 36px}
+details.miss li{margin:4px 0;line-height:1.6}
+details.miss a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+details.miss a.msec{color:var(--red);font-weight:600;text-decoration:none}
+details.miss a:hover{text-decoration-color:currentColor}
+.okmiss{color:var(--okink)}
+.row.flash{animation:flash 2.2s ease-out}
+@keyframes flash{0%,40%{background:var(--penbg)}100%{background:transparent}}
+@media(prefers-reduced-motion:reduce){.row.flash{animation:none;outline:2px solid var(--pen)}}
 </style>
 </head>
 <body class="locked">
@@ -391,7 +420,8 @@ textarea,input[type=text],input[type=number],input[type=date],input[type=passwor
   <section class="view" id="v-podsumowanie" hidden>
     <div>
       <h1>Podsumowanie wywiadu</h1>
-      <p class="lead">Tekst składa się sam z tego, co zaznaczysz. Możesz go tu poprawić: poprawki zapisują się razem z wywiadem i zostają po przejściu do innych zakładek. Nie wracają do formularza; „Odśwież z formularza” wstawia tekst od nowa (można to cofnąć). „Kopiuj prosty tekst” daje wiersz po wierszu, bez list i ramek, tylko z pogrubieniem i podkreśleniem. Formatowanie zostaje tam, gdzie pole je obsługuje (Word, Google Docs, edytory z formatowaniem); w polu czysto tekstowym znika, a „NEGUJE” zostaje wielkimi literami.</p>
+      <p class="lead">Tekst składa się sam z tego, co zaznaczysz; na górze streszczenie do prezentacji przypadku. Możesz go poprawić przed skopiowaniem.</p>
+      <details class="help"><summary>Jak działają poprawki i kopiowanie</summary><p>Poprawki zapisują się razem z wywiadem i zostają po przejściu do innych zakładek. Nie wracają do formularza; „Odśwież z formularza” wstawia tekst od nowa (można to cofnąć). „Kopiuj prosty tekst” daje wiersz po wierszu, bez list i ramek, tylko z pogrubieniem i podkreśleniem. Formatowanie zostaje tam, gdzie pole je obsługuje (Word, Google Docs, edytory z formatowaniem); w polu czysto tekstowym znika, a „NEGUJE” zostaje wielkimi literami.</p></details>
       <div id="missing"></div>
       <div class="btns"><button class="btn pri" id="copy">Kopiuj z listami</button><button class="btn" id="copyflat">Kopiuj prosty tekst</button><button class="btn ghost" id="regen">Odśwież z formularza</button><span class="note" id="copied" role="status"></span></div>
       <div id="sumnote"></div>
@@ -1354,6 +1384,7 @@ const introHTML=()=>{const p=cur().p;return `<h2>Dane pacjenta</h2>
  <h2>Przebieg wstępu</h2>`};
 const ccHTML=()=>cur().cc.map((c,x)=>`<div class="card"><div class="hd"><b>Dolegliwość ${x+1}</b>${cur().cc.length>1?`<button class="btn ghost" data-act="delcc" data-x="${x}">Usuń</button>`:''}</div>
  ${grpHTML(`cc|${x}|typ`,'Główny problem',PLAB,1)}
+ ${(c.typ||[]).length?`<label class="f">Skarga słowami pacjenta (opcjonalnie)<input type="text" data-ccn="${x}|q" id="cc-${x}-q" value="${esc(c.q)}" placeholder="np. Czasami zapominam, po co weszłam do pokoju" autocomplete="off"></label>`:''}
  ${(c.typ||[])[0]==='inne'?`<label class="f">Jaka dolegliwość<input type="text" data-ccn="${x}|other" id="cc-${x}-other" value="${esc(c.other)}"></label>`:''}
  ${(c.typ||[]).length?ccGroups(c).map(g=>grpHTML(`cc|${x}|${g.k}`,g.l,g.o,g.s,g.g,g.L)).join(''):'<p class="note" style="margin:0">Wybierz główny problem: pojawią się pytania SOCRATES, a dalej wywiad ukierunkowany pod tę kategorię. Każdy objaw opisz osobno, np. biegunkę i wymioty jako dwie dolegliwości.</p>'}
  ${pathOf(c)&&pathOf(c).items.length?`<div><button class="btn pri gonext" data-go="${pathOf(c).sec.id}">Wywiad ukierunkowany: ${esc(pathOf(c).title)} →</button></div>`:''}
@@ -1433,6 +1464,46 @@ const block=(items,label,fam)=>{const it=items.filter(i=>i.id&&iv(i));
  if(pos.length)n.push({t:'pos',label:fam?'W rodzinie':'Podaje',items:pos.map(i=>({name:lc(i.t),det:detail(i)}))});
  if(neg.length)n.push({t:'neg',label:fam?'Neguje w rodzinie':'Neguje',items:neg.map(i=>{const d=detail(i);return lc(i.t)+(d?` (${d})`:'')})});
  return n};
+const capf=t=>t?t[0].toUpperCase()+t.slice(1):t;
+const posOf=its=>its.filter(i=>i.id&&iv(i)&&i.k==='yn'&&ans(i.id).v==='+');
+const negOf=its=>its.filter(i=>i.id&&iv(i)&&i.k==='yn'&&ans(i.id).v==='-');
+const qoOf=its=>its.filter(i=>i.id&&iv(i)&&i.k==='qo'&&filled(i));
+const ccName=c=>c.typ[0]==='inne'?(c.other||'inna dolegliwość'):c.typ[0];
+const sexAge=()=>{const a=age(),x=SEX();return a==null?(x==='K'?'kobieta':x==='M'?'mężczyzna':'pacjent(ka)'):x==='K'?`${a}-letnia kobieta`:x==='M'?`${a}-letni mężczyzna`:`pacjent(ka) w wieku ${a} lat`};
+/* Oral case presentation order (studentdoctor.net, 2018): opener, HPI, ROS, PMH+meds, family, social, exam/results, assessment and plan */
+const presentNodes=()=>{const d=cur(),p=d.p,j=v=>(v||[]).join(', '),N=[],cc=d.cc.filter(c=>(c.typ||[]).length),ch=chosen(),gap='[nie zebrano]';
+ const cn=k=>{const c=j(p[k]),n=(p[k+'_n']||'').trim();return c&&n?`${c} (${n})`:c||n};
+ const pastI=posOf(SB('past').items).concat(qoOf(SB('past').items)),pastShort=pastI.map(i=>detail(i).replace(/\u0001|\u0002/g,'')||lc(i.t));
+ const ccs=cc.map(ccName),words=cc.filter(c=>(c.q||'').trim()).map(c=>`„${c.q.trim()}”`);
+ N.push({t:'kv',label:'Otwarcie',s:`${capf(sexAge())}${p.name?' ('+p.name+')':''}${pastShort.length?', w wywiadzie: '+pastShort.join('; '):''}, zgłasza się z powodu: ${ccs.length?ccs.join(', '):'[uzupełnij główną dolegliwość]'}${words.length?'; słowami pacjenta: '+words.join(' '):''}.`});
+ const hpi=[],H=[];
+ cc.forEach(c=>{const parts=ccGroups(c).map(g=>{const v=c[g.k]||[];if(!v.length)return'';if(g.k==='V'&&g.g==='nrs')return `${UL('nasilenie')}: ${v[0]}/10 w NRS (Numeric Rating Scale)`;return gtxt(g,v)}).filter(Boolean);if(c.n)parts.push(c.n);hpi.push(`${capf(ccName(c))}: ${parts.join('; ')||'bez szczegółów'}.`)});
+ const crs=posOf(SB('course').items).concat(qoOf(SB('course').items));if(crs.length)hpi.push(`Przebieg: ${crs.map(fmtPos).join('; ')}.`);
+ N.push({t:'kv',label:'Wywiad obecnej choroby',s:hpi.join(' ')||gap+'.'});
+ const flagsOn=[],inHpi=new Set();
+ ch.forEach(pw=>{const its=pw.sec.items.filter(i=>i.id&&iv(i)),rfP=its.filter(i=>i.rf&&i.k==='yn'&&ans(i.id).v==='+'),rfN=its.filter(i=>i.rf&&ans(i.id).v==='-'),rfQ=its.filter(i=>i.rf&&!filled(i)),pos=posOf(its).filter(i=>!i.rf).concat(qoOf(its)),neg=negOf(its).filter(i=>!i.rf);
+  flagsOn.push(...rfP);its.forEach(i=>inHpi.add(i.id));
+  if(pos.length)H.push({t:'kv',label:`Istotne dane dodatnie: objawy i czynniki ryzyka (${pw.title})`,s:capf(pos.map(fmtPos).join('; '))+'.'});
+  if(neg.length)H.push({t:'kv',label:'Istotne dane ujemne (neguje)',s:capf(neg.map(i=>lc(i.t)).join('; '))+'.'});
+  H.push(rfP.length?{t:'kv',label:'CZERWONE FLAGI OBECNE',s:capf(rfP.map(fmtPos).join('; '))+'.'}:rfN.length?{t:'kv',label:`Czerwone flagi zaprzeczone${rfQ.length?` (niezapytane: ${rfQ.length})`:''}`,s:capf(rfN.map(i=>lc(i.t)).join('; '))+'.'}:{t:'kv',label:`Czerwone flagi (${pw.title})`,s:'nie zapytano.'})});
+ N.push(...H);
+ const ros=[],phy=posOf(SB('physio').items).concat(qoOf(SB('physio').items));if(phy.length)ros.push(`czynności fizjologiczne i psychika: ${phy.map(fmtPos).join('; ')}`);
+ SEC.filter(x=>x.sys&&visible(x)).forEach(x=>{const y=posOf(x.items).concat(qoOf(x.items)).filter(i=>!inHpi.has(i.id));if(y.length)ros.push(`${lc(x.t)}: ${y.map(fmtPos).join('; ')}`)});
+ N.push({t:'kv',label:'Przegląd układów (tylko istotne)',s:ros.length?capf(ros.join('. '))+'.':'Bez istotnych objawów dodatnich w zadanych pytaniach.'});
+ const md=d.meds.filter(m=>m.n).map(m=>`${m.n}${m.d?' '+m.d:''}${(m.u||[]).length&&m.d&&!/[a-ząćęłńóśźżµ%]/i.test(m.d)?' '+j(m.u):''}${(m.f||[]).length?' '+j(m.f):''}`);
+ const al=d.all.filter(x=>x.n).map(x=>x.n+((x.r||[]).length?` (${j(x.r)})`:''));
+ N.push({t:'kv',label:'Choroby przebyte, leki, uczulenia',s:[pastI.length?`Choroby przebyte: ${pastI.map(fmtPos).join('; ')}.`:'Choroby przebyte: '+gap+'.',md.length?`Leki: ${md.join('; ')}.`:ans('nomeds').v?'Leków na stałe nie przyjmuje.':'Leki: '+gap+'.',al.length?`UCZULENIA: ${al.join('; ')}.`:d.noAll?'Uczuleń nie zgłasza.':'Uczulenia: '+gap+'.'].join(' ')});
+ const fam=posOf(SB('fam').items);N.push({t:'kv',label:'Wywiad rodzinny',s:fam.length?capf(fam.map(fmtPos).join('; '))+'.':negOf(SB('fam').items).length?'Bez istotnych obciążeń w zadanych pytaniach.':gap+'.'});
+ const sub=posOf(SB('subst').items).concat(qoOf(SB('subst').items)),subN=negOf(SB('subst').items);
+ const soc=[cn('mar'),cn('job')?'zawód: '+cn('job'):'',(p.place||[]).length?(one(p.place)==='wieś'?'mieszka na wsi':'mieszka w mieście'):'',...posOf(SB('env').items).concat(qoOf(SB('env').items)).map(fmtPos),...sub.map(fmtPos),subN.length?'neguje: '+subN.map(i=>lc(i.t)).join(', '):'',cn('life')?'tryb życia: '+cn('life'):'',cn('ex')?'ćwiczenia: '+cn('ex'):''].filter(Boolean);
+ N.push({t:'kv',label:'Wywiad społeczny',s:soc.length?capf(soc.join('; '))+'.':gap+'.'});
+ const cs=calcNodes();if(cs.length)N.push({t:'kv',label:'Skale',s:cs[1].items.map(o=>o.name.split(' ')[0]+': '+o.det.split(';')[0]).join('; ')+'.'});
+ N.push({t:'kv',label:'Badanie przedmiotowe i badania dodatkowe',s:'[uzupełnij: parametry życiowe, stan ogólny, odchylenia w badaniu, istotne wyniki]'});
+ const dur=cc.length&&(cc[0].O||[])[0];
+ N.push({t:'kv',label:'Podsumowanie',s:`${capf(sexAge())}${pastShort.length?' z '+pastShort.slice(0,3).join(', '):''}; główny problem: ${ccs.length?ccs.join(', '):'[uzupełnij]'}${dur?` (początek: ${dur})`:''}; ${flagsOn.length?'CZERWONE FLAGI: '+flagsOn.map(i=>lc(i.t)).join('; '):ch.length?'bez czerwonych flag w zadanych pytaniach':'czerwonych flag nie oceniano'}.`});
+ N.push({t:'kv',label:'Rozpoznanie różnicowe',s:d.hyp||'[wpisz hipotezy robocze w „Głównych dolegliwościach”; zawsze rozważ stany zagrażające życiu]'});
+ N.push({t:'kv',label:'Plan',s:'[uzupełnij]'});
+ return N};
 const summary=()=>{const d=cur(),p=d.p,a=age(),N=[],j=v=>(v||[]).join(', ');
  const dt=p.date?p.date.split('-').reverse().join('.'):'';
  const cn=k=>{const c=j(p[k]),n=(p[k+'_n']||'').trim();return c&&n?`${c} (${n})`:c||n};
@@ -1440,12 +1511,13 @@ const summary=()=>{const d=cur(),p=d.p,a=age(),N=[],j=v=>(v||[]).join(', ');
  const al=d.all.filter(x=>x.n);if(al.length)N.push({t:'flag',label:'UCZULENIE',s:al.map(x=>x.n+((x.r||[]).length?` (${j(x.r)})`:'')).join('; ')});else if(d.noAll)N.push({t:'p',s:'Uczuleń nie zgłasza.'});
  const ch=chosen(),rfp=ch.flatMap(p=>p.sec.items).filter((i,n,a)=>i.rf&&iv(i)&&a.indexOf(i)===n&&ans(i.id).v==='+');
  if(rfp.length)N.push({t:'flag',label:'CZERWONE FLAGI',s:rfp.map(fmtPos).join('; ')});
+ N.push({t:'h',s:'Streszczenie dla specjalisty (prezentacja przypadku)'},...presentNodes(),{t:'h',s:'Pełny wywiad'});
  N.push({t:'p',s:[`${SEX()==='K'?'Pacjentka':SEX()==='M'?'Pacjent':'Pacjent(ka)'}${p.name?' '+p.name:''}`,a!=null?`lat ${a}`:'',(p.place||[]).length?`mieszka ${one(p.place)==='wieś'?'na wsi':'w mieście'}${p.place_n?` (${p.place_n.trim()})`:''}`:p.place_n?`miejsce zamieszkania: ${p.place_n.trim()}`:'',cn('mar'),cn('job')?`zawód: ${cn('job')}`:''].filter(Boolean).join(', ')+'.'});
  {const st=cst('bmi'),r=bmiOf(st),bw=[st.w?`masa ciała ${String(st.w).replace('.',',')} kg`:'',st.h?`wzrost ${st.h} cm`:'',r?`BMI ${fnum(r.b)} kg/m² (${r.cat})`:''].filter(Boolean);if(bw.length)N.push({t:'kv',label:'Antropometria',s:bw.join(', ')+'.'});}
  if(cn('goal'))N.push({t:'kv',label:'Cel wizyty',s:cn('goal')+'.'});
  const cc=d.cc.filter(c=>(c.typ||[]).length);
  if(cc.length){N.push({t:'h',s:'Główne dolegliwości'});N.push({t:'ol',items:cc.map(c=>{const ty=c.typ[0]==='inne'?(c.other||'inna dolegliwość'):c.typ[0];
-  const parts=ccGroups(c).map(g=>{const v=c[g.k]||[];if(!v.length)return'';if(g.k==='V'&&g.g==='nrs')return `${UL('nasilenie')}: ${v[0]}/10 w NRS (Numeric Rating Scale)`;return gtxt(g,v)}).filter(Boolean);if(c.n)parts.push(c.n);
+  const parts=ccGroups(c).map(g=>{const v=c[g.k]||[];if(!v.length)return'';if(g.k==='V'&&g.g==='nrs')return `${UL('nasilenie')}: ${v[0]}/10 w NRS (Numeric Rating Scale)`;return gtxt(g,v)}).filter(Boolean);if(c.q)parts.unshift(`${UL('słowami pacjenta')}: „${c.q.trim()}”`);if(c.n)parts.push(c.n);
   return {name:ty[0].toUpperCase()+ty.slice(1),det:parts.join('; ')}})})}
  if(d.hyp)N.push({t:'kv',label:'Hipotezy robocze',s:d.hyp});
  const done=new Set();
@@ -1488,13 +1560,13 @@ const sumText=N=>{const L=[];N.forEach(n=>{
  else if(n.t==='pos'){if(n.items.length===1)L.push(`${n.label}: ${it2(n.items[0])}`);else{L.push(n.label+':');n.items.forEach(x=>L.push('  • '+it2(x)))}}
  else if(n.t==='neg'){if(n.items.length<=3)L.push(`${n.label.toUpperCase()}: ${n.items.join('; ')}.`);else{L.push(n.label.toUpperCase()+':');n.items.forEach(x=>L.push('  – '+x))}}});
  return L.join('\n').replace(/[\u0001\u0002]/g,'')};
-const missing=()=>{const m=[],c=cur();SEC.filter(s=>(s.req||s.must)&&visible(s)&&(!s.must||SEX()==='K')).forEach(s=>{const x=s.items.filter(i=>i.id&&i.b&&iv(i)&&!filled(i)).map(i=>i.t);
-  if(s.sp==='intro'&&(!SEX()||age()==null))x.unshift('płeć i wiek');
-  if(s.sp==='cc'&&!c.cc.some(q=>(q.typ||[]).length))x.unshift('opis głównej dolegliwości');
-  if(s.sp==='meds'){if(!c.meds.some(q=>q.n)&&!ans('nomeds').v)x.unshift('lista leków');if(!c.all.some(q=>q.n)&&!c.noAll)x.unshift('uczulenia')}
-  if(x.length)m.push([s.t,x])});
- SEC.forEach(s=>s.items.forEach(i=>{if(i.id&&must55(i)&&!filled(i))m.push([s.t,[i.t+' (≥55 r.ż.)']])}));
- chosen().forEach(p=>{const x=p.sec.items.filter(i=>i.rf&&iv(i)&&!filled(i)).map(i=>i.t);if(x.length)m.push([`Czerwone flagi, ${p.title} (spoza skryptu)`,x])});return m};
+const missing=()=>{const m=[],c=cur();SEC.filter(s=>(s.req||s.must)&&visible(s)&&(!s.must||SEX()==='K')).forEach(s=>{const x=s.items.filter(i=>i.id&&i.b&&iv(i)&&!filled(i)).map(i=>({t:i.t,id:i.id}));
+  if(s.sp==='intro'&&(!SEX()||age()==null))x.unshift({t:'płeć i wiek'});
+  if(s.sp==='cc'&&!c.cc.some(q=>(q.typ||[]).length))x.unshift({t:'opis głównej dolegliwości'});
+  if(s.sp==='meds'){if(!c.meds.some(q=>q.n)&&!ans('nomeds').v)x.unshift({t:'lista leków'});if(!c.all.some(q=>q.n)&&!c.noAll)x.unshift({t:'uczulenia'})}
+  if(x.length)m.push([s.t,x,s.id])});
+ SEC.forEach(s=>s.items.forEach(i=>{if(i.id&&must55(i)&&!filled(i))m.push([s.t,[{t:i.t+' (≥55 r.ż.)',id:i.id}],s.id])}));
+ chosen().forEach(p=>{const x=p.sec.items.filter(i=>i.rf&&iv(i)&&!filled(i)).map(i=>({t:i.t,id:i.id}));if(x.length)m.push([`Czerwone flagi, ${p.title} (spoza skryptu)`,x,p.sec.id])});return m};
 let SUMTXT='',EDITED=0;
 let SUMBASE='',SUMT=0,SUMD=null;
 const sumNote=()=>{const d=cur();$('sumnote').innerHTML=d.sumEd&&d.sumBase!==SUMBASE?'<div class="miss"><b>Formularz zmienił się po Twoich ręcznych poprawkach.</b> Widzisz wersję z poprawkami, bez nowych danych. „Odśwież z formularza” wstawi nowe dane w miejsce poprawek (będzie można cofnąć).</div>':d.sumEd?'<p class="note">Widzisz tekst z Twoimi ręcznymi poprawkami.</p>':d.sumPrev?'<p class="note">Tekst wstawiony od nowa z formularza. <button class="btn ghost" id="sumundo">Cofnij: przywróć moje poprawki</button></p>':''};
@@ -1502,7 +1574,10 @@ const renderSum=(force)=>{if(SUMT)sumStore();const N=summary(),d=cur(),gen=sumHT
  if(force===true&&d.sumEd){d.sumPrev=d.sumEd;d.sumPrevBase=d.sumBase;delete d.sumEd;delete d.sumBase;save()}
  if(d.sumEd){$('sum').innerHTML=d.sumEd;EDITED=1}else{$('sum').innerHTML=gen;EDITED=0}
  sumNote();const m=missing();
- $('missing').innerHTML=m.length?`<div class="miss"><b>Brakuje w wywiadzie</b> <span class="note">pogrubione elementy skryptu i niezapytane czerwone flagi</span><ul>${m.map(x=>`<li><b>${esc(x[0])}:</b> ${x[1].map(esc).join(', ')}</li>`).join('')}</ul></div>`:'<p class="note">Wszystkie pogrubione elementy poza układami są uzupełnione.</p>'};
+ const nM=m.reduce((a,x)=>a+x[1].length,0);
+ $('missing').innerHTML=m.length?`<details class="miss" id="missd"${MISSOPEN?' open':''}><summary><b>Brakuje w wywiadzie: ${nM}</b><span class="note">pogrubione elementy skryptu i niezapytane czerwone flagi · stuknij, żeby przejść do pytania</span></summary><ul>${m.map(x=>`<li><a href="#" class="msec" data-goitem="${esc(x[2])}|">${esc(x[0])}</a>: ${x[1].map(i=>`<a href="#" data-goitem="${esc(x[2])}|${esc(i.id||'')}">${esc(i.t)}</a>`).join(', ')}</li>`).join('')}</ul></details>`:'<p class="note okmiss">✓ Wszystkie pogrubione elementy poza układami są uzupełnione.</p>'};
+let MISSOPEN=false;
+const goItem=(sec,id)=>{view('wywiad');go(sec);if(!id)return;requestAnimationFrame(()=>{const r=document.querySelector(`[data-row="${id}"]`);if(!r)return;r.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),2200);const f=r.querySelector('button,input,textarea');if(f)f.focus({preventScroll:true})})};
 const CWHERE=id=>{const w=[];Object.entries(PCALC).forEach(([p,ids])=>{if(ids.includes(id))w.push(PATHS.find(x=>x.id===p).title)});if(SCALC.subst.includes(id))w.push('używki');if(SCALC.physio.includes(id))w.push('czynności fizjologiczne');return w.join(', ')};
 const renderCalcs=()=>{$('calclist').innerHTML=Object.keys(CALCS).map(id=>`<p class="note cwhere">Przy: ${esc(CWHERE(id))}</p>${calcHTML(id)}`).join('')};
 const ccNames=d=>(d.cc||[]).filter(x=>(x.typ||[]).length).map(x=>x.typ[0]==='inne'?(x.other||'inna dolegliwość'):x.typ[0]);
@@ -1586,8 +1661,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(act==='delok'){delArm=null;DB.list=DB.list.filter(x=>x.id!==ds.id);if(!DB.list.length)DB.list.push(blank());if(!DB.list.some(x=>x.id===DB.cur))DB.cur=DB.list[0].id;persist();renderList();renderTop()}
 });
 $('regen').onclick=()=>renderSum(true);
+$('missing').addEventListener('toggle',e=>{if(e.target.id==='missd')MISSOPEN=e.target.open},true);
+$('missing').addEventListener('click',e=>{const a=e.target.closest('[data-goitem]');if(!a)return;e.preventDefault();const[sec,id]=a.dataset.goitem.split('|');goItem(sec,id)});
 $('sumnote').addEventListener('click',e=>{if(e.target.id!=='sumundo')return;const d=cur();if(!d.sumPrev)return;d.sumEd=d.sumPrev;d.sumBase=d.sumPrevBase;delete d.sumPrev;delete d.sumPrevBase;save();renderSum()});
-const APPV='2026-12-06.5',APPDATE='06.12.2026';
+const APPV='2026-12-06.6',APPDATE='06.12.2026';
 const ioMsg=t=>{$('iomsg').textContent=t};
 const exportAll=async()=>{const data={app:'wywiad-labnuk',format:1,exported:new Date().toISOString(),list:DB.list};
  const name=`wywiady-${new Date().toISOString().slice(0,10)}.json`;const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
