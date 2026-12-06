@@ -420,7 +420,7 @@ details.miss a:hover{text-decoration-color:currentColor}
   <section class="view" id="v-podsumowanie" hidden>
     <div>
       <h1>Podsumowanie wywiadu</h1>
-      <p class="lead">Tekst składa się sam z tego, co zaznaczysz; na górze streszczenie do prezentacji przypadku. Możesz go poprawić przed skopiowaniem.</p>
+      <p class="lead">Tekst składa się sam z tego, co zaznaczysz. Możesz go poprawić przed skopiowaniem.</p>
       <details class="help"><summary>Jak działają poprawki i kopiowanie</summary><p>Poprawki zapisują się razem z wywiadem i zostają po przejściu do innych zakładek. Nie wracają do formularza; „Odśwież z formularza” wstawia tekst od nowa (można to cofnąć). „Kopiuj prosty tekst” daje wiersz po wierszu, bez list i ramek, tylko z pogrubieniem i podkreśleniem. Formatowanie zostaje tam, gdzie pole je obsługuje (Word, Google Docs, edytory z formatowaniem); w polu czysto tekstowym znika, a „NEGUJE” zostaje wielkimi literami.</p></details>
       <div id="missing"></div>
       <div class="btns"><button class="btn pri" id="copy">Kopiuj z listami</button><button class="btn" id="copyflat">Kopiuj prosty tekst</button><button class="btn ghost" id="regen">Odśwież z formularza</button><span class="note" id="copied" role="status"></span></div>
@@ -1464,46 +1464,6 @@ const block=(items,label,fam)=>{const it=items.filter(i=>i.id&&iv(i));
  if(pos.length)n.push({t:'pos',label:fam?'W rodzinie':'Podaje',items:pos.map(i=>({name:lc(i.t),det:detail(i)}))});
  if(neg.length)n.push({t:'neg',label:fam?'Neguje w rodzinie':'Neguje',items:neg.map(i=>{const d=detail(i);return lc(i.t)+(d?` (${d})`:'')})});
  return n};
-const capf=t=>t?t[0].toUpperCase()+t.slice(1):t;
-const posOf=its=>its.filter(i=>i.id&&iv(i)&&i.k==='yn'&&ans(i.id).v==='+');
-const negOf=its=>its.filter(i=>i.id&&iv(i)&&i.k==='yn'&&ans(i.id).v==='-');
-const qoOf=its=>its.filter(i=>i.id&&iv(i)&&i.k==='qo'&&filled(i));
-const ccName=c=>c.typ[0]==='inne'?(c.other||'inna dolegliwość'):c.typ[0];
-const sexAge=()=>{const a=age(),x=SEX();return a==null?(x==='K'?'kobieta':x==='M'?'mężczyzna':'pacjent(ka)'):x==='K'?`${a}-letnia kobieta`:x==='M'?`${a}-letni mężczyzna`:`pacjent(ka) w wieku ${a} lat`};
-/* Oral case presentation order (studentdoctor.net, 2018): opener, HPI, ROS, PMH+meds, family, social, exam/results, assessment and plan */
-const presentNodes=()=>{const d=cur(),p=d.p,j=v=>(v||[]).join(', '),N=[],cc=d.cc.filter(c=>(c.typ||[]).length),ch=chosen(),gap='[nie zebrano]';
- const cn=k=>{const c=j(p[k]),n=(p[k+'_n']||'').trim();return c&&n?`${c} (${n})`:c||n};
- const pastI=posOf(SB('past').items).concat(qoOf(SB('past').items)),pastShort=pastI.map(i=>detail(i).replace(/\u0001|\u0002/g,'')||lc(i.t));
- const ccs=cc.map(ccName),words=cc.filter(c=>(c.q||'').trim()).map(c=>`„${c.q.trim()}”`);
- N.push({t:'kv',label:'Otwarcie',s:`${capf(sexAge())}${p.name?' ('+p.name+')':''}${pastShort.length?', w wywiadzie: '+pastShort.join('; '):''}, zgłasza się z powodu: ${ccs.length?ccs.join(', '):'[uzupełnij główną dolegliwość]'}${words.length?'; słowami pacjenta: '+words.join(' '):''}.`});
- const hpi=[],H=[];
- cc.forEach(c=>{const parts=ccGroups(c).map(g=>{const v=c[g.k]||[];if(!v.length)return'';if(g.k==='V'&&g.g==='nrs')return `${UL('nasilenie')}: ${v[0]}/10 w NRS (Numeric Rating Scale)`;return gtxt(g,v)}).filter(Boolean);if(c.n)parts.push(c.n);hpi.push(`${capf(ccName(c))}: ${parts.join('; ')||'bez szczegółów'}.`)});
- const crs=posOf(SB('course').items).concat(qoOf(SB('course').items));if(crs.length)hpi.push(`Przebieg: ${crs.map(fmtPos).join('; ')}.`);
- N.push({t:'kv',label:'Wywiad obecnej choroby',s:hpi.join(' ')||gap+'.'});
- const flagsOn=[],inHpi=new Set();
- ch.forEach(pw=>{const its=pw.sec.items.filter(i=>i.id&&iv(i)),rfP=its.filter(i=>i.rf&&i.k==='yn'&&ans(i.id).v==='+'),rfN=its.filter(i=>i.rf&&ans(i.id).v==='-'),rfQ=its.filter(i=>i.rf&&!filled(i)),pos=posOf(its).filter(i=>!i.rf).concat(qoOf(its)),neg=negOf(its).filter(i=>!i.rf);
-  flagsOn.push(...rfP);its.forEach(i=>inHpi.add(i.id));
-  if(pos.length)H.push({t:'kv',label:`Istotne dane dodatnie: objawy i czynniki ryzyka (${pw.title})`,s:capf(pos.map(fmtPos).join('; '))+'.'});
-  if(neg.length)H.push({t:'kv',label:'Istotne dane ujemne (neguje)',s:capf(neg.map(i=>lc(i.t)).join('; '))+'.'});
-  H.push(rfP.length?{t:'kv',label:'CZERWONE FLAGI OBECNE',s:capf(rfP.map(fmtPos).join('; '))+'.'}:rfN.length?{t:'kv',label:`Czerwone flagi zaprzeczone${rfQ.length?` (niezapytane: ${rfQ.length})`:''}`,s:capf(rfN.map(i=>lc(i.t)).join('; '))+'.'}:{t:'kv',label:`Czerwone flagi (${pw.title})`,s:'nie zapytano.'})});
- N.push(...H);
- const ros=[],phy=posOf(SB('physio').items).concat(qoOf(SB('physio').items));if(phy.length)ros.push(`czynności fizjologiczne i psychika: ${phy.map(fmtPos).join('; ')}`);
- SEC.filter(x=>x.sys&&visible(x)).forEach(x=>{const y=posOf(x.items).concat(qoOf(x.items)).filter(i=>!inHpi.has(i.id));if(y.length)ros.push(`${lc(x.t)}: ${y.map(fmtPos).join('; ')}`)});
- N.push({t:'kv',label:'Przegląd układów (tylko istotne)',s:ros.length?capf(ros.join('. '))+'.':'Bez istotnych objawów dodatnich w zadanych pytaniach.'});
- const md=d.meds.filter(m=>m.n).map(m=>`${m.n}${m.d?' '+m.d:''}${(m.u||[]).length&&m.d&&!/[a-ząćęłńóśźżµ%]/i.test(m.d)?' '+j(m.u):''}${(m.f||[]).length?' '+j(m.f):''}`);
- const al=d.all.filter(x=>x.n).map(x=>x.n+((x.r||[]).length?` (${j(x.r)})`:''));
- N.push({t:'kv',label:'Choroby przebyte, leki, uczulenia',s:[pastI.length?`Choroby przebyte: ${pastI.map(fmtPos).join('; ')}.`:'Choroby przebyte: '+gap+'.',md.length?`Leki: ${md.join('; ')}.`:ans('nomeds').v?'Leków na stałe nie przyjmuje.':'Leki: '+gap+'.',al.length?`UCZULENIA: ${al.join('; ')}.`:d.noAll?'Uczuleń nie zgłasza.':'Uczulenia: '+gap+'.'].join(' ')});
- const fam=posOf(SB('fam').items);N.push({t:'kv',label:'Wywiad rodzinny',s:fam.length?capf(fam.map(fmtPos).join('; '))+'.':negOf(SB('fam').items).length?'Bez istotnych obciążeń w zadanych pytaniach.':gap+'.'});
- const sub=posOf(SB('subst').items).concat(qoOf(SB('subst').items)),subN=negOf(SB('subst').items);
- const soc=[cn('mar'),cn('job')?'zawód: '+cn('job'):'',(p.place||[]).length?(one(p.place)==='wieś'?'mieszka na wsi':'mieszka w mieście'):'',...posOf(SB('env').items).concat(qoOf(SB('env').items)).map(fmtPos),...sub.map(fmtPos),subN.length?'neguje: '+subN.map(i=>lc(i.t)).join(', '):'',cn('life')?'tryb życia: '+cn('life'):'',cn('ex')?'ćwiczenia: '+cn('ex'):''].filter(Boolean);
- N.push({t:'kv',label:'Wywiad społeczny',s:soc.length?capf(soc.join('; '))+'.':gap+'.'});
- const cs=calcNodes();if(cs.length)N.push({t:'kv',label:'Skale',s:cs[1].items.map(o=>o.name.split(' ')[0]+': '+o.det.split(';')[0]).join('; ')+'.'});
- N.push({t:'kv',label:'Badanie przedmiotowe i badania dodatkowe',s:'[uzupełnij: parametry życiowe, stan ogólny, odchylenia w badaniu, istotne wyniki]'});
- const dur=cc.length&&(cc[0].O||[])[0];
- N.push({t:'kv',label:'Podsumowanie',s:`${capf(sexAge())}${pastShort.length?' z '+pastShort.slice(0,3).join(', '):''}; główny problem: ${ccs.length?ccs.join(', '):'[uzupełnij]'}${dur?` (początek: ${dur})`:''}; ${flagsOn.length?'CZERWONE FLAGI: '+flagsOn.map(i=>lc(i.t)).join('; '):ch.length?'bez czerwonych flag w zadanych pytaniach':'czerwonych flag nie oceniano'}.`});
- N.push({t:'kv',label:'Rozpoznanie różnicowe',s:d.hyp||'[wpisz hipotezy robocze w „Głównych dolegliwościach”; zawsze rozważ stany zagrażające życiu]'});
- N.push({t:'kv',label:'Plan',s:'[uzupełnij]'});
- return N};
 const summary=()=>{const d=cur(),p=d.p,a=age(),N=[],j=v=>(v||[]).join(', ');
  const dt=p.date?p.date.split('-').reverse().join('.'):'';
  const cn=k=>{const c=j(p[k]),n=(p[k+'_n']||'').trim();return c&&n?`${c} (${n})`:c||n};
@@ -1511,7 +1471,6 @@ const summary=()=>{const d=cur(),p=d.p,a=age(),N=[],j=v=>(v||[]).join(', ');
  const al=d.all.filter(x=>x.n);if(al.length)N.push({t:'flag',label:'UCZULENIE',s:al.map(x=>x.n+((x.r||[]).length?` (${j(x.r)})`:'')).join('; ')});else if(d.noAll)N.push({t:'p',s:'Uczuleń nie zgłasza.'});
  const ch=chosen(),rfp=ch.flatMap(p=>p.sec.items).filter((i,n,a)=>i.rf&&iv(i)&&a.indexOf(i)===n&&ans(i.id).v==='+');
  if(rfp.length)N.push({t:'flag',label:'CZERWONE FLAGI',s:rfp.map(fmtPos).join('; ')});
- N.push({t:'h',s:'Streszczenie dla specjalisty (prezentacja przypadku)'},...presentNodes(),{t:'h',s:'Pełny wywiad'});
  N.push({t:'p',s:[`${SEX()==='K'?'Pacjentka':SEX()==='M'?'Pacjent':'Pacjent(ka)'}${p.name?' '+p.name:''}`,a!=null?`lat ${a}`:'',(p.place||[]).length?`mieszka ${one(p.place)==='wieś'?'na wsi':'w mieście'}${p.place_n?` (${p.place_n.trim()})`:''}`:p.place_n?`miejsce zamieszkania: ${p.place_n.trim()}`:'',cn('mar'),cn('job')?`zawód: ${cn('job')}`:''].filter(Boolean).join(', ')+'.'});
  {const st=cst('bmi'),r=bmiOf(st),bw=[st.w?`masa ciała ${String(st.w).replace('.',',')} kg`:'',st.h?`wzrost ${st.h} cm`:'',r?`BMI ${fnum(r.b)} kg/m² (${r.cat})`:''].filter(Boolean);if(bw.length)N.push({t:'kv',label:'Antropometria',s:bw.join(', ')+'.'});}
  if(cn('goal'))N.push({t:'kv',label:'Cel wizyty',s:cn('goal')+'.'});
@@ -1664,7 +1623,7 @@ $('regen').onclick=()=>renderSum(true);
 $('missing').addEventListener('toggle',e=>{if(e.target.id==='missd')MISSOPEN=e.target.open},true);
 $('missing').addEventListener('click',e=>{const a=e.target.closest('[data-goitem]');if(!a)return;e.preventDefault();const[sec,id]=a.dataset.goitem.split('|');goItem(sec,id)});
 $('sumnote').addEventListener('click',e=>{if(e.target.id!=='sumundo')return;const d=cur();if(!d.sumPrev)return;d.sumEd=d.sumPrev;d.sumBase=d.sumPrevBase;delete d.sumPrev;delete d.sumPrevBase;save();renderSum()});
-const APPV='2026-12-06.6',APPDATE='06.12.2026';
+const APPV='2026-12-06.7',APPDATE='06.12.2026';
 const ioMsg=t=>{$('iomsg').textContent=t};
 const exportAll=async()=>{const data={app:'wywiad-labnuk',format:1,exported:new Date().toISOString(),list:DB.list};
  const name=`wywiady-${new Date().toISOString().slice(0,10)}.json`;const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
