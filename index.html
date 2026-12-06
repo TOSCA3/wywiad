@@ -159,6 +159,33 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .ref dd{margin:0}
 .ref ul{margin:0;padding-left:18px}
 .ref li{margin:3px 0}
+.homebtn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font:inherit;font-size:15px;cursor:pointer;flex:none}
+.homebtn span{font-size:20px;line-height:1;margin-right:2px}
+.case{flex:1 1 520px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;border:2px solid var(--pen);border-radius:18px;background:var(--panel);padding:6px 6px 6px 14px;min-width:0}
+.casehd{display:flex;flex-direction:column;flex:1 1 160px;min-width:0}
+.caselbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pen)}
+.casehd b{font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.case .tabs button{background:var(--bg)}
+.case .tabs button[aria-current=true]{background:var(--pen);color:var(--penink);border-color:var(--pen)}
+body.home .case,body.home .homebtn{display:none}
+body:not(.home) .brand{display:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:16px 0 28px}
+.tile{position:relative;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);display:flex;flex-direction:column;min-height:170px;overflow:hidden}
+.tile.open{border:2px solid var(--pen);background:var(--panel)}
+.tmain{flex:1;display:flex;flex-direction:column;gap:6px;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:14px 14px 8px;cursor:pointer}
+.tmain:focus-visible{outline:2px solid var(--pen);outline-offset:-4px;border-radius:14px}
+.ini{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--panel);border:1px solid var(--line);font-size:16px}
+.tile.open .ini{background:var(--pen);color:var(--penink);border-color:var(--pen)}
+.tt b{display:block;font-size:17px}.tt span,.tmeta{font-size:14px;color:var(--mute)}
+.tcc{font-size:15px;line-height:1.35}
+.tbar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:auto}.tbar i{display:block;height:100%;background:var(--okink)}
+.badges{position:absolute;top:12px;right:12px;display:flex;gap:4px}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--pen);color:var(--penink)}.badge.alt{background:var(--line);color:var(--ink)}
+.tfoot{display:flex;justify-content:flex-end;padding:0 10px 10px}
+.tfoot .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.tile.new{border-style:dashed;align-items:center;justify-content:center;gap:6px;cursor:pointer;font:inherit;color:var(--pen);border-color:var(--pen)}
+.tile.new .plus{font-size:40px;line-height:1;font-weight:300}
+.tile.new b{font-size:17px}
 .saved{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
 .saved .who{font-weight:600}
 .saved .when{font-size:14px;color:var(--mute)}
@@ -174,6 +201,8 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .tabs{overflow-x:auto;width:100%;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{padding:6px 11px;min-height:40px;font-size:14px}
+.case{padding:8px 8px 8px 12px}.casehd{flex-basis:100%}
+.homebtn{min-height:40px;font-size:14px;padding:6px 12px}
 .cg{grid-template-columns:minmax(0,1fr)}
 .cl{padding-top:0}
 .cs.nrs{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -210,14 +239,17 @@ body.locked .top,body.locked main{visibility:hidden}
 </div>
 <header class="top" id="top">
   <div class="bar">
-    <div class="brand"><b>Wywiad lekarski</b><span class="pt" id="pt">nowy wywiad</span></div>
-    <nav class="tabs" id="tabs" aria-label="Widoki">
-      <button data-v="wywiad" aria-current="true">Wywiad</button>
-      <button data-v="podsumowanie">Podsumowanie</button>
-      <button data-v="sciaga">Ściąga</button>
-      <button data-v="skale">Skale</button>
-      <button data-v="lista">Zapisane</button>
-    </nav>
+    <div class="brand" id="brand"><b>Wywiad lekarski</b><span class="pt">Zapisane wywiady</span></div>
+    <button class="homebtn" id="homebtn" data-v="lista" aria-label="Wróć do listy zapisanych wywiadów"><span aria-hidden="true">‹</span> Wszystkie wywiady</button>
+    <div class="case" id="casebar">
+      <div class="casehd"><span class="caselbl">Otwarty wywiad</span><b id="pt">nowy wywiad</b></div>
+      <nav class="tabs" id="tabs" aria-label="Widoki otwartego wywiadu">
+        <button data-v="wywiad" aria-current="true">Wywiad</button>
+        <button data-v="podsumowanie">Podsumowanie</button>
+        <button data-v="skale">Skale</button>
+        <button data-v="sciaga">Ściąga</button>
+      </nav>
+    </div>
   </div>
   <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
   <div class="allergy" id="allergy" hidden></div>
@@ -287,10 +319,11 @@ body.locked .top,body.locked main{visibility:hidden}
   <section class="view" id="v-lista" hidden>
     <div>
       <h1>Zapisane wywiady</h1>
-      <p class="lead">Zapisują się tylko w tej przeglądarce, na tym urządzeniu. Nie trafiają na żaden serwer ani do Claude. Przeglądarka może je kiedyś wyczyścić, więc gotowy wywiad skopiuj z zakładki Podsumowanie. Przy prawdziwych pacjentach wpisuj tylko inicjały.</p>
-      <div class="btns"><button class="btn pri" data-act="new">Nowy wywiad</button><button class="btn" data-act="export">Eksportuj wszystkie do pliku</button><button class="btn" data-act="import">Importuj z pliku</button><input type="file" id="impfile" accept="application/json,.json" hidden></div><p class="note" id="iomsg" role="status"></p>
-      <div id="savedlist"></div>
+      <p class="lead">Stuknij kafelek, żeby otworzyć wywiad. Zakładki Wywiad, Podsumowanie, Skale i Ściąga dotyczą zawsze otwartego wywiadu, oznaczonego niebieską ramką. Przy prawdziwych pacjentach wpisuj tylko inicjały.</p>
+      <div class="tiles" id="savedlist"></div>
       <h2>Kopia zapasowa i przenoszenie</h2>
+      <p class="note">Wywiady zapisują się tylko w tej przeglądarce, na tym urządzeniu. Nie trafiają na żaden serwer ani do Claude. Przeglądarka może je kiedyś wyczyścić, więc gotowy wywiad skopiuj z zakładki Podsumowanie.</p>
+      <div class="btns"><button class="btn" data-act="export">Eksportuj wszystkie do pliku</button><button class="btn" data-act="import">Importuj z pliku</button><input type="file" id="impfile" accept="application/json,.json" hidden></div><p class="note" id="iomsg" role="status"></p>
       <p class="note">Eksport zapisuje wszystkie wywiady z tego urządzenia w jednym pliku (np. w aplikacji Pliki albo przez AirDrop). Import dokłada wywiady z pliku; jeśli ten sam wywiad już jest, zostaje nowsza wersja. Plik zawiera dane pacjentów: przechowuj go tak jak dokumentację.</p>
       <h2>Na ekranie początkowym iPada</h2>
       <p class="note">Otwórz tę stronę w Safari, stuknij Udostępnij, potem „Do ekranu początkowego”. Po pierwszym otwarciu aplikacja działa też bez internetu.</p>
@@ -1243,9 +1276,9 @@ const setTop=()=>document.documentElement.style.setProperty('--toph',$('top').of
 let PDOWN=0,NAVP=0;
 document.addEventListener('pointerdown',()=>{PDOWN=1},true);
 document.addEventListener('pointerup',()=>{PDOWN=0;if(NAVP)setTimeout(()=>{NAVP=0;renderNav()},60)},true);
-const renderNav=()=>{if(PDOWN){NAVP=1;return}$('secnav').innerHTML=navHTML(0);$('chips').innerHTML=navHTML(1);
+const renderNav=()=>{if(PDOWN){NAVP=1;return}$('secnav').innerHTML=navHTML(0);$('chips').innerHTML=navHTML(1);renderTop();
  let D=0,T=0;flow().main.forEach(s=>{const[d,t]=secCount(s);D+=d;T+=t});$('progbar').style.width=(T?D/T*100:0)+'%'};
-const renderTop=()=>{const p=cur().p,a=age();$('pt').textContent=[p.name||'bez danych',SEX(),a!=null?a+' l.':'',cur().sample?'przykładowy wywiad, dane fikcyjne':''].filter(Boolean).join(' · ');
+const renderTop=()=>{const p=cur().p,a=age();const cc=ccNames(cur());$('pt').textContent=[p.name||'bez inicjałów',SEX(),a!=null?a+' l.':'',cc.length?cc.join(', '):'',cur().sample?'przykład, dane fikcyjne':''].filter(Boolean).join(' · ');
  const al=cur().all.filter(x=>x.n);$('allergy').hidden=!al.length;$('allergy').textContent=al.length?'Uczulenie: '+al.map(x=>x.n+((x.r||[]).length?` (${x.r.join(', ')})`:'')).join('; '):'';setTop()};
 const renderSec=()=>{const s=flow().all.find(x=>x.id===SECI)||SEC[0];SECI=s.id;$('sec').innerHTML=secHTML(s)};
 const renderAll=()=>{renderTop();renderNav();renderSec()};
@@ -1342,10 +1375,17 @@ const renderSum=(force)=>{if(SUMT)sumStore();const N=summary(),d=cur(),gen=sumHT
  $('missing').innerHTML=m.length?`<div class="miss"><b>Brakuje w wywiadzie</b> <span class="note">pogrubione elementy skryptu i niezapytane czerwone flagi</span><ul>${m.map(x=>`<li><b>${esc(x[0])}:</b> ${x[1].map(esc).join(', ')}</li>`).join('')}</ul></div>`:'<p class="note">Wszystkie pogrubione elementy poza układami są uzupełnione.</p>'};
 const CWHERE=id=>{const w=[];Object.entries(PCALC).forEach(([p,ids])=>{if(ids.includes(id))w.push(PATHS.find(x=>x.id===p).title)});if(SCALC.subst.includes(id))w.push('używki');if(SCALC.physio.includes(id))w.push('czynności fizjologiczne');return w.join(', ')};
 const renderCalcs=()=>{$('calclist').innerHTML=Object.keys(CALCS).map(id=>`<p class="note cwhere">Przy: ${esc(CWHERE(id))}</p>${calcHTML(id)}`).join('')};
-const renderList=()=>{$('savedlist').innerHTML=DB.list.slice().sort((a,b)=>b.up-a.up).map(d=>{const c=(d.cc||[]).find(x=>(x.typ||[]).length);
- return `<div class="saved"><div><div class="who">${esc(d.p.name||'bez danych')}${d.sample?' · przykład':''}${d.id===DB.cur?' · otwarty':''}</div><div class="when">${new Date(d.up).toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'short'})}${c?' · '+esc(c.typ[0]):''}</div></div>
- <div class="btns" style="margin:0"><button class="btn ghost" data-act="open" data-id="${d.id}">Otwórz</button><button class="btn danger" data-act="del" data-id="${d.id}">Usuń</button></div></div>`}).join('')};
-const view=v=>{['wywiad','podsumowanie','sciaga','skale','lista'].forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+const ccNames=d=>(d.cc||[]).filter(x=>(x.typ||[]).length).map(x=>x.typ[0]==='inne'?(x.other||'inna dolegliwość'):x.typ[0]);
+const tileInfo=d=>{const keep=DB.cur;DB.cur=d.id;try{const sx=SEX(),a=age(),F=flow().main;let dn=0,tt=0;F.forEach(s=>{const[x,y]=secCount(s);dn+=Math.min(x,y);tt+=y});return{sx,a,pct:tt?Math.round(100*dn/tt):0}}catch(e){return{sx:'',a:null,pct:0}}finally{DB.cur=keep}};
+const renderList=()=>{$('savedlist').innerHTML=`<button class="tile new" data-act="new"><span class="plus" aria-hidden="true">+</span><b>Nowy wywiad</b></button>`+DB.list.slice().sort((a,b)=>(b.id===DB.cur)-(a.id===DB.cur)||b.up-a.up).map(d=>{const I=tileInfo(d),cc=ccNames(d),op=d.id===DB.cur,nm=(d.p.name||'').trim();
+ return `<article class="tile ${op?'open':''}"><div class="badges">${op?'<span class="badge">Otwarty</span>':''}${d.sample?'<span class="badge alt">Przykład</span>':''}</div>
+ <button class="tmain" data-act="open" data-id="${d.id}" aria-label="Otwórz wywiad ${esc(nm||'bez inicjałów')}"><span class="ini" aria-hidden="true">${esc(nm.slice(0,3).toUpperCase()||'?')}</span>
+ <span class="tt"><b>${esc(nm||'Bez inicjałów')}</b><span>${[I.sx==='K'?'kobieta':I.sx==='M'?'mężczyzna':'',I.a!=null?I.a+' l.':''].filter(Boolean).join(', ')||'brak danych pacjenta'}</span></span>
+ <span class="tcc">${cc.length?esc(cc.join(', ')):'<span class="tmeta">dolegliwości jeszcze nie wpisane</span>'}</span>
+ <span class="tmeta">${new Date(d.up).toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'short'})} · zebrano ${I.pct}%</span>
+ <span class="tbar" aria-hidden="true"><i style="width:${I.pct}%"></i></span></button>
+ <div class="tfoot"><button class="btn danger" data-act="del" data-id="${d.id}">Usuń</button></div></article>`}).join('')};
+const view=v=>{['wywiad','podsumowanie','sciaga','skale','lista'].forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('home',v==='lista');requestAnimationFrame(setTop);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
  if(v==='podsumowanie')renderSum();if(v==='lista')renderList();if(v==='skale')renderCalcs();if(v==='wywiad')renderAll();window.scrollTo({top:0})};
 
 let tmr;const later=()=>{clearTimeout(tmr);tmr=setTimeout(()=>{save();renderNav();renderTop()},250)};
@@ -1408,12 +1448,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(act==='upd'){checkUpd();return}
  if(act==='import'){$('impfile').click();return}
  if(act==='new'){const n=blank();DB.list.push(n);DB.cur=n.id;SECI='intro';save();view('wywiad')}
- if(act==='open'){DB.cur=ds.id;SECI='intro';persist();view('wywiad')}
+ if(act==='open'){if(DB.cur!==ds.id){DB.cur=ds.id;SECI='intro'}persist();renderTop();view('wywiad')}
  if(act==='del'){if(delArm!==ds.id){delArm=ds.id;b.textContent='Na pewno usunąć?';return}delArm=null;DB.list=DB.list.filter(x=>x.id!==ds.id);if(!DB.list.length)DB.list.push(blank());if(!DB.list.some(x=>x.id===DB.cur))DB.cur=DB.list[0].id;persist();renderList();renderTop()}
 });
 $('regen').onclick=()=>renderSum(true);
 $('sumnote').addEventListener('click',e=>{if(e.target.id!=='sumundo')return;const d=cur();if(!d.sumPrev)return;d.sumEd=d.sumPrev;d.sumBase=d.sumPrevBase;delete d.sumPrev;delete d.sumPrevBase;save();renderSum()});
-const APPV='2026-12-01.3',APPDATE='01.12.2026';
+const APPV='2026-12-06.1',APPDATE='06.12.2026';
 const ioMsg=t=>{$('iomsg').textContent=t};
 const exportAll=async()=>{const data={app:'wywiad-labnuk',format:1,exported:new Date().toISOString(),list:DB.list};
  const name=`wywiady-${new Date().toISOString().slice(0,10)}.json`;const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
