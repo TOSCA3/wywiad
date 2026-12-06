@@ -346,6 +346,7 @@ textarea,input[type=text],input[type=number],input[type=date],input[type=passwor
 
 /* forms: inputs share one baseline; hints sit under the field */
 .flds{align-items:start}
+.chkall{margin:4px 0 6px}
 label.f{align-content:start;grid-auto-rows:min-content}
 /* summary & scales: one column width for header text and content */
 #v-podsumowanie>div,#v-skale>div{max-width:980px}
@@ -1425,6 +1426,8 @@ const psyHigh=()=>{const v={};const C=CALCS.cssrs,st=cst('cssrs'),x=cx();C.c.for
 const psySafety=()=>`<div class="psysafe ${psyHigh()?'hi':''}" id="psysafe"><b>${psyHigh()?'Wysokie ryzyko samobójcze':'Gdy pojawiają się myśli samobójcze'}</b><br>Nie zostawiaj pacjenta samego, zapytaj wprost o plan i dostęp do środków, zgłoś prowadzącemu lub lekarzowi; przy wysokim ryzyku pilna konsultacja psychiatryczna, w bezpośrednim zagrożeniu życia <b>112</b>. Dla pacjenta: <b>800 70 2222</b> (Centrum Wsparcia dla osób dorosłych w kryzysie psychicznym, całodobowo, bezpłatnie), <b>116 123</b> (telefon wsparcia emocjonalnego dla dorosłych).</div>
  <p class="lead">Podstawowy wywiad psychiatryczny i skale przesiewowe (C-SSRS, PHQ-9, GAD-7). Nie zastępuje badania psychiatrycznego.</p>`;
 const psyToggle=()=>`<div class="btns" style="margin:4px 0 8px">${cur().psych?`<button class="btn" data-go="pw-psych">Przejdź do wywiadu psychiatrycznego →</button><button class="btn ghost" data-act="psyoff">Usuń wywiad psychiatryczny</button>`:`<button class="btn" data-act="psyon">Dodaj wywiad psychiatryczny</button><span class="note">gdy pacjent zgłasza obniżony nastrój, lęk lub myśli samobójcze</span>`}</div>`;
+const chkItems=s=>s.items.filter(i=>i&&i.id&&i.k==='chk'&&iv(i));
+const chkAllHTML=s=>{const c=chkItems(s);if(c.length<2)return'';const all=c.every(i=>ans(i.id).v);return `<div class="btns chkall"><button class="btn" data-act="chkall" data-sec="${s.id}" data-on="${all?0:1}">${all?'Odznacz wszystkie':'Zaznacz wszystkie'}</button></div>`};
 const secHTML=s=>{const F=flow(),vi=F.all.indexOf(s),prev=F.all[vi-1],next=F.all[vi+1],isClose=s.id==='close';
  const lead=s.pw?'Pytania pod wybrany problem, czerwone flagi na górze. Pytania z układów, które się tu pojawiają, zapisują się też w swoich sekcjach. To standardowe pytania różnicujące; sprawdź je z prowadzącym.':s.must?'Zadaj każdej pacjentce, niezależnie od zgłaszanych dolegliwości.':s.sys?(F.rel.includes(s)?'Układ powiązany z wybranym problemem: dopytaj szczegółowo.':'Dodatkowo: zapytaj krótko, rozwiń przy dodatnich odpowiedziach.'):'';
  const u55=s.id==='uro'&&age()>=55?`Pacjent ma ≥55 lat: ${SEX()==='K'?'zapytaj o nietrzymanie moczu':SEX()==='M'?'zapytaj o trudności z oddawaniem moczu':'zapytaj kobiety o nietrzymanie, mężczyzn o trudności z oddawaniem moczu'} niezależnie od dolegliwości.`:'';
@@ -1432,7 +1435,7 @@ const secHTML=s=>{const F=flow(),vi=F.all.indexOf(s),prev=F.all[vi-1],next=F.all
  ${lead?`<p class="lead">${lead}</p>`:''}${u55?`<p class="lead">${u55}</p>`:''}
  ${s.pw&&s.pw.id==='psych'?psySafety():''}${s.id==='physio'?psyToggle():''}${s.id==='env'?envHTML():''}
  ${s.sp==='intro'?introHTML():s.sp==='cc'?ccHTML():s.sp==='meds'?medsHTML():''}
- <div class="rows">${s.items.map(itemHTML).join('')}</div>
+ ${chkAllHTML(s)}<div class="rows">${s.items.map(itemHTML).join('')}</div>
  ${calcsBlock(s.pw?PCALC[s.pw.id]:SCALC[s.id])}
  <div class="pager">${prev?`<button class="btn ghost" data-go="${prev.id}">← ${esc(prev.t)}</button>`:'<span></span>'}${isClose||!next?`<span class="btns" style="margin:0">${next?`<button class="btn ghost" data-go="${next.id}">Dodatkowo: ${esc(next.t)}</button>`:''}<button class="btn pri" data-view="podsumowanie">Podsumowanie →</button></span>`:`<button class="btn pri" data-go="${next.id}">${esc(next.t)} →</button>`}</div>`};
 
@@ -1581,7 +1584,7 @@ document.addEventListener('input',e=>{const t=e.target,d=cur(),ds=t.dataset;
  else if(ds.bmi){cst('bmi')[ds.bmi]=t.value;recalc('stopbang');if($('introbmi'))$('introbmi').textContent=bmiLine();const R=calcRes('bmi');document.querySelectorAll('.calc[data-calc="bmi"]').forEach(el=>{el.querySelector('.res').textContent=R.score;el.querySelector('.interp').textContent='→ '+R.txt;el.querySelectorAll('[data-bmi]').forEach(q=>{if(q!==t&&q.dataset.bmi===ds.bmi)q.value=t.value})})}
  else return;later()});
 document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
- if(ds.chk){setA(ds.chk,{v:t.checked?'+':''});save();renderNav()}
+ if(ds.chk){setA(ds.chk,{v:t.checked?'+':''});save();renderNav();const ca=document.querySelector('.chkall');if(ca)ca.outerHTML=chkAllHTML(SB(SECI))}
  else if('noall' in ds){cur().noAll=t.checked;save();renderNav();renderTop()}
  else if(ds.p==='age'||ds.p==='dob'){save();renderTop();renderNav()}});
 let delArm=null;
@@ -1609,6 +1612,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(ds.mednote){d.meds[ds.mednote].noteOpen=1;renderSec();const t=$(`m-${ds.mednote}-note`);if(t)t.focus();return}
  if(ds.ccnote){d.cc[ds.ccnote].nOpen=1;renderSec();const t=$(`cc-${ds.ccnote}-n`);if(t)t.focus();return}
  const act=ds.act;if(!act)return;
+ if(act==='chkall'){const on=ds.on==='1';chkItems(SB(ds.sec)).forEach(i=>setA(i.id,{v:on?'+':''}));save();renderSec();renderNav();return}
  if(act==='psyon'){d.psych=1;save();renderNav();go('pw-psych');return}
  if(act==='psyoff'){d.psych=0;save();renderSec();renderNav();return}
  if(act==='bulk'){const s=SB(ds.s);const ids=secItems(s).filter(i=>i.k==='yn'&&!ans(i.id).v).map(i=>i.id);ids.forEach(id=>setA(id,{v:'-'}));BULK={sec:s.id,ids};save();renderSec();renderNav();return}
@@ -1633,7 +1637,7 @@ $('regen').onclick=()=>renderSum(true);
 $('missing').addEventListener('toggle',e=>{if(e.target.id==='missd')MISSOPEN=e.target.open},true);
 $('missing').addEventListener('click',e=>{const a=e.target.closest('[data-goitem]');if(!a)return;e.preventDefault();const[sec,id]=a.dataset.goitem.split('|');goItem(sec,id)});
 $('sumnote').addEventListener('click',e=>{if(e.target.id!=='sumundo')return;const d=cur();if(!d.sumPrev)return;d.sumEd=d.sumPrev;d.sumBase=d.sumPrevBase;delete d.sumPrev;delete d.sumPrevBase;save();renderSum()});
-const APPV='2026-12-06.9',APPDATE='06.12.2026';
+const APPV='2026-12-06.10',APPDATE='06.12.2026';
 const ioMsg=t=>{$('iomsg').textContent=t};
 const exportAll=async()=>{const data={app:'wywiad-labnuk',format:1,exported:new Date().toISOString(),list:DB.list};
  const name=`wywiady-${new Date().toISOString().slice(0,10)}.json`;const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
