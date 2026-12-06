@@ -1394,7 +1394,8 @@ const ccHTML=()=>cur().cc.map((c,x)=>`<div class="card"><div class="hd"><b>Doleg
 const medsHTML=()=>{const d=cur(),names=d.all.map(x=>x.n);
  return `<h2>Leki przyjmowane</h2><p class="lead" style="margin-top:0">Nazwę wpisz: podpowiedzi obejmują substancje czynne i ok. 290 nazw handlowych sprawdzonych w Rejestrze Produktów Leczniczych (stan na 22.11.2026). Resztę zaznacz.</p>
  ${d.meds.map((m,x)=>`<div class="ent"><div class="top2"><label class="f">Lek<input type="text" list="dl-drugs" data-med="${x}|n" id="m-${x}-n" value="${esc(m.n)}" autocomplete="off"></label><label class="f">Dawka<input type="text" inputmode="decimal" data-med="${x}|d" id="m-${x}-d" value="${esc(m.d)}" placeholder="np. 5" autocomplete="off"></label><button class="btn ghost" data-act="delmed" data-x="${x}">Usuń</button></div>
- ${grpHTML(`m|${x}|u`,'Jednostka',DOSEU,1)}${MEDQ.map(q=>grpHTML(`m|${x}|${q[0]}`,q[1],q[2].split('|'),q[3])).join('')}</div>`).join('')}
+ ${grpHTML(`m|${x}|u`,'Jednostka',DOSEU,1)}${MEDQ.map(q=>grpHTML(`m|${x}|${q[0]}`,q[1],q[2].split('|'),q[3])).join('')}
+ ${m.note||m.noteOpen?`<label class="f">Uwagi do leku<textarea data-med="${x}|note" id="m-${x}-note" placeholder="np. przyjmuje nieregularnie, odstawiła z powodu działań niepożądanych">${esc(m.note)}</textarea></label>`:`<button class="notebtn" data-mednote="${x}">Dopisz uwagę</button>`}</div>`).join('')}
  <div class="btns"><button class="btn" data-act="addmed">Dodaj lek</button><label class="chk" style="border:0;padding:0"><input type="checkbox" data-chk="nomeds" id="c-nomeds" ${ans('nomeds').v?'checked':''}><span>Nie przyjmuje leków na stałe</span></label></div>
  <h2>Uczulenia</h2><p class="lead" style="margin-top:0">Stuknij czynnik, potem zaznacz objawy. Uczulenie na leki ląduje na górze podsumowania, tak jak na pierwszej stronie historii choroby.</p>
  <div class="cs">${ALLERG.split('|').map(x=>`<button class="chip" data-alg="${esc(x)}" aria-pressed="${names.includes(x)}">${esc(x)}</button>`).join('')}<button class="chip add" data-act="addal">inne…</button></div>
@@ -1486,7 +1487,7 @@ const summary=()=>{const d=cur(),p=d.p,a=age(),N=[],j=v=>(v||[]).join(', ');
  N.push(...block(SB('course').items,'Początek i przebieg'),...block(SB('ice').items,'Perspektywa pacjenta'));
  SEC.filter(s=>s.sys&&visible(s)).forEach(s=>N.push(...block(s.items,s.t)));
  const md=d.meds.filter(m=>m.n);
- if(md.length){N.push({t:'h',s:'Leki'});N.push({t:'ol',items:md.map(m=>({name:`${m.n}${m.d?' '+m.d:''}${(m.u||[]).length&&m.d&&!/[a-ząćęłńóśźżµ%]/i.test(m.d)?' '+j(m.u):''}${(m.f||[]).length?' '+j(m.f):''}`,det:[(m.s||[]).length?UL('stosuje od')+' '+j(m.s):'',(m.w||[]).length?UL('zlecił')+': '+j(m.w):''].filter(Boolean).join(', ')}))})}
+ if(md.length){N.push({t:'h',s:'Leki'});N.push({t:'ol',items:md.map(m=>({name:`${m.n}${m.d?' '+m.d:''}${(m.u||[]).length&&m.d&&!/[a-ząćęłńóśźżµ%]/i.test(m.d)?' '+j(m.u):''}${(m.f||[]).length?' '+j(m.f):''}`,det:[(m.s||[]).length?UL('stosuje od')+' '+j(m.s):'',(m.w||[]).length?UL('zlecił')+': '+j(m.w):'',(m.note||'').trim()?UL('uwagi')+': '+m.note.trim():''].filter(Boolean).join(', ')}))})}
  else if(ans('nomeds').v){N.push({t:'h',s:'Leki'});N.push({t:'p',s:'Leków na stałe nie przyjmuje.'})}
  N.push(...block(SB('meds').items,'Inne leki'));
  const ph=SB('physio').items,gi=ph.findIndex(i=>i.g);N.push(...block(ph.slice(0,gi),'Czynności fizjologiczne'),...block(ph.slice(gi+1),'Aspekty psychologiczne'));
@@ -1597,6 +1598,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(ds.tog){const a=ans(ds.tog),op=!(b.getAttribute('aria-expanded')==='true');setA(ds.tog,{o:op?1:0});const r=document.querySelector(`[data-row="${ds.tog}"]`);if(r){r.querySelector('.det').hidden=!op;b.setAttribute('aria-expanded',op)}save();return}
  if(ds.addnote){setA(ds.addnote,{nOpen:1});const id=ds.addnote;b.outerHTML=noteHTML(id,'',ITEMS[id]?ITEMS[id].t:'');const t=$('n-'+id);if(t)t.focus();return}
  if(ds.pnadd){const k=ds.pnadd;d.p[k+'_o']=1;b.outerHTML=pNote(k);const t=$('pn-'+k);if(t)t.focus();save();return}
+ if(ds.mednote){d.meds[ds.mednote].noteOpen=1;renderSec();const t=$(`m-${ds.mednote}-note`);if(t)t.focus();return}
  if(ds.ccnote){d.cc[ds.ccnote].nOpen=1;renderSec();const t=$(`cc-${ds.ccnote}-n`);if(t)t.focus();return}
  const act=ds.act;if(!act)return;
  if(act==='psyon'){d.psych=1;save();renderNav();go('pw-psych');return}
@@ -1623,7 +1625,7 @@ $('regen').onclick=()=>renderSum(true);
 $('missing').addEventListener('toggle',e=>{if(e.target.id==='missd')MISSOPEN=e.target.open},true);
 $('missing').addEventListener('click',e=>{const a=e.target.closest('[data-goitem]');if(!a)return;e.preventDefault();const[sec,id]=a.dataset.goitem.split('|');goItem(sec,id)});
 $('sumnote').addEventListener('click',e=>{if(e.target.id!=='sumundo')return;const d=cur();if(!d.sumPrev)return;d.sumEd=d.sumPrev;d.sumBase=d.sumPrevBase;delete d.sumPrev;delete d.sumPrevBase;save();renderSum()});
-const APPV='2026-12-06.7',APPDATE='06.12.2026';
+const APPV='2026-12-06.8',APPDATE='06.12.2026';
 const ioMsg=t=>{$('iomsg').textContent=t};
 const exportAll=async()=>{const data={app:'wywiad-labnuk',format:1,exported:new Date().toISOString(),list:DB.list};
  const name=`wywiady-${new Date().toISOString().slice(0,10)}.json`;const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
