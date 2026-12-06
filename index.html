@@ -6,14 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Wywiad">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <title>Wywiad lekarski Lab-NUK</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: clinical, calm, used on an iPad at the bedside, tapped not typed
    IDEA a paper "historia choroby" form where answers are ticked from printed options, blue ballpoint for marks, red only for allergy and gaps
@@ -169,9 +167,9 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .case .tabs button[aria-current=true]{background:var(--pen);color:var(--penink);border-color:var(--pen)}
 body.home .case,body.home #homebtn,body.home #backbtn{display:none}
 body:not(.home) .brand{display:none}
-body.ref .case,body.ref #homebtn,body.ref #refbtn{display:none}
-body:not(.ref) #backbtn{display:none}
-body.ref .brand{display:flex}
+body.refv .case,body.refv #homebtn,body.refv #refbtn{display:none}
+body:not(.refv) #backbtn{display:none}
+body.refv .brand{display:flex}
 .secnav .n .ck{color:var(--okink);font-weight:700;margin-right:2px}
 .chips button .ck{font-weight:700;margin-right:3px}
 .tile.arm{border-color:var(--red)}
@@ -194,7 +192,7 @@ body.ref .brand{display:flex}
 .tcc{font-size:14px;line-height:1.3;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tbar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:4px}.tbar i{display:block;height:100%;background:var(--okink)}
 .badges{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px 0}.badges:empty{display:none}
-.badge{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--pen);color:var(--penink)}.badge.alt{background:var(--line);color:var(--ink)}
+.tbadge{font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--pen);color:var(--penink)}.tbadge.alt{background:var(--fill);color:var(--ink)}
 .tfoot{display:flex;justify-content:flex-end;padding:0 8px 8px}
 .tfoot .btn{min-height:44px;padding:4px 14px;font-size:14px}
 .tile.new{border-style:dashed;flex-direction:row;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:inherit;color:var(--pen);border-color:var(--pen);min-height:56px}
@@ -244,6 +242,99 @@ body.ref .brand{display:flex}
 .gate{overflow-y:auto}
 .gate form{padding-block:24px}
 body.locked .top,body.locked main{visibility:hidden}
+
+/* ===== iPadOS pass (06.12.2026): system font, grouped gray canvas with white panes, capsule buttons,
+   segmented control for the open interview, floating sidebar. Colours: Apple system palette, accent and
+   secondary text darkened to keep ≥4.5:1 (systemBlue #007AFF is only 4.0:1 on white). ===== */
+:root{--bg:light-dark(#f2f2f7,#000000);--card:light-dark(#ffffff,#1c1c1e);--panel:var(--card);
+ --fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--ink:light-dark(#000000,#ffffff);--mute:light-dark(#636366,#aeaeb2);
+ --line:light-dark(#c6c6c8,#38383a);--pen:light-dark(#0066cc,#0a84ff);--penink:#ffffff;--penbg:light-dark(#e5f0fb,#0b2a4a);
+ --okink:light-dark(#248a3d,#30d158);--okbg:light-dark(#e3f5e7,#16301f);--todobg:light-dark(#fce9ee,#3a1b26);--sel:light-dark(#ffffff,#636366);--red:light-dark(#d70015,#ff6961);--redfill:light-dark(#d70015,#c4001c);--redbg:light-dark(#fdebee,#3a1218)}
+body{font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;background:var(--bg)}
+/* navigation bar: translucent material over content */
+.top{background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line)}
+@media (prefers-reduced-transparency:reduce){.top{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.brand b{font-weight:700;font-size:17px;letter-spacing:-.01em}.pt{font-size:13px}
+h1{font-size:34px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+h1 .en{font-size:15px;font-weight:400;margin-top:4px}
+h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:28px 0 8px}
+h3{font-size:13px;font-weight:400;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);margin:24px 0 6px}
+.lead{font-size:15px;line-height:1.45}
+.note{font-size:13px}
+/* bar buttons */
+.homebtn{border:0;background:var(--card);color:var(--pen);font-weight:500;font-size:17px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:8px 16px}
+.homebtn span{font-size:24px;font-weight:400;margin-right:4px;position:relative;top:1px}
+/* open interview frame + segmented control */
+.case{background:var(--card);border:2px solid var(--pen);border-radius:20px;padding:8px 8px 8px 16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.caselbl{font-size:12px;font-weight:600;letter-spacing:.04em}
+.casehd b{font-weight:600}
+.case .tabs{background:var(--fill);border-radius:999px;padding:3px;gap:2px;flex:none}
+.case .tabs button,.case .tabs button[aria-current=true]{border:0;border-radius:999px;min-height:38px;padding:6px 18px;font-size:15px;font-weight:500;color:var(--ink);background:transparent;box-shadow:none}
+.case .tabs button[aria-current=true]{background:var(--sel);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}
+.prog{background:var(--fill)}
+/* content panes */
+#sec{background:var(--card);border-radius:16px;padding:20px 24px 28px}
+#sum,.calc,.ref section,.settings,.tile{background:var(--card);border:0}
+#sec .calc,#sec .card{background:var(--bg);border:0}
+.calc{border-radius:12px}
+.ref section{border-top:0;border-radius:12px;padding:16px}
+.rows .row{border-top:.5px solid var(--line)}
+.rows>.row:last-child{border-bottom:.5px solid var(--line)}
+.row,.chk,.ent{border-top-width:.5px}
+/* sidebar */
+.secnav{gap:2px}
+.secnav button{font-size:16px;border-radius:10px;min-height:44px;padding:10px 12px;align-items:center}
+.secnav button[aria-current=true]{background:var(--pen);color:#fff;font-weight:600;box-shadow:none}
+.secnav button[aria-current=true] .n,.secnav button[aria-current=true] .n .ck{color:#fff}
+.secnav .n{font-size:13px}
+.secnav .gap{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;padding:16px 12px 4px}
+/* controls */
+.chip{border:0;background:var(--fill);font-size:16px;padding:10px 16px}
+.chip[aria-pressed=true],.card .chip[aria-pressed=true]{background:var(--pen);color:#fff}
+.card .chip{background:var(--card)}
+.chip.add{border:1px dashed var(--line);background:transparent}
+.yn button{border:0;background:var(--fill);border-radius:10px;height:44px;font-size:22px}
+.yn button.p[aria-pressed=true]{background:var(--pen);color:#fff}
+.yn button.m[aria-pressed=true]{background:#8e8e93;color:#fff}
+.crit{border:0;background:var(--fill)}
+.crit[aria-pressed=true]{background:var(--penbg);box-shadow:inset 0 0 0 2px var(--pen)}
+#sec .crit:not([aria-pressed=true]){background:var(--card)}
+textarea,input[type=text],input[type=number],input[type=date],input[type=password],select{border:0;background:var(--fill);color:var(--ink);font-size:17px;border-radius:10px;min-height:44px;padding:10px 12px;width:100%}
+#sec .card textarea,#sec .card input[type=text],#sec .card input[type=number]{background:var(--card)}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--pen);outline-offset:0}
+.btn{border:0;background:var(--fill);color:var(--pen);border-radius:999px;padding:10px 20px;min-height:44px;font-weight:600;font-size:16px}
+.btn.pri{background:var(--pen);color:#fff}
+.btn.ghost{font-weight:500}
+.btn.danger{color:var(--red)}
+.btn.neg{color:var(--ink)}
+.notebtn{color:var(--pen);text-decoration:none;font-size:15px}
+.badge{font-size:12px;font-weight:500;background:var(--fill);color:var(--mute)}
+label.f{font-size:13px}
+.cl{font-size:15px}
+/* saved interviews */
+.tile{border:2px solid transparent;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tile.open{background:var(--card);border-color:var(--pen)}
+.tile.arm{border-color:var(--red)}
+.ini{background:var(--fill);border:0}
+.tbar{background:var(--fill)}
+.settings{border-radius:16px}
+.settings summary::after{content:'›';font-size:24px}
+.sbody{border-top:.5px solid var(--line)}
+.sbody h2{font-size:17px;font-weight:600}
+#sum{border-radius:16px}
+.gate form{background:var(--card);border-radius:20px;padding:24px}
+.allergy,.alg,.tconf .btn.danger{background:var(--redfill);color:#fff;border-color:var(--redfill)}
+:root{--todobg:light-dark(#fce9ee,#2b1a20)}
+@media(max-width:760px){
+ #sec{padding:16px;border-radius:14px}
+ .chips{background:transparent}
+ .chips button{border:0;background:var(--card);min-height:40px}
+ .chips button[aria-current=true]{background:var(--pen);color:#fff}
+ .chips button.ok:not([aria-current=true]){background:var(--okbg)}.chips button.todo:not([aria-current=true]){background:var(--todobg)}
+ .case .tabs{width:100%;overflow-x:auto}.case .tabs button{flex:1 0 auto}
+ .homebtn{font-size:16px}
+ h1{font-size:28px}
+}
 </style>
 </head>
 <body class="locked">
@@ -1409,7 +1500,7 @@ const renderCalcs=()=>{$('calclist').innerHTML=Object.keys(CALCS).map(id=>`<p cl
 const ccNames=d=>(d.cc||[]).filter(x=>(x.typ||[]).length).map(x=>x.typ[0]==='inne'?(x.other||'inna dolegliwość'):x.typ[0]);
 const tileInfo=d=>{const keep=DB.cur;DB.cur=d.id;try{const sx=SEX(),a=age(),F=flow().main;let ok=0;F.forEach(s=>{const[x,y]=secCount(s);if(x>=y)ok++});return{sx,a,ok,n:F.length}}catch(e){return{sx:'',a:null,ok:0,n:0}}finally{DB.cur=keep}};
 const renderList=()=>{$('savedlist').innerHTML=DB.list.slice().sort((a,b)=>(b.id===DB.cur)-(a.id===DB.cur)||b.up-a.up).map(d=>{const I=tileInfo(d),cc=ccNames(d),op=d.id===DB.cur,nm=(d.p.name||'').trim(),arm=delArm===d.id,alg=(d.all||[]).some(x=>x.n);
- return `<article class="tile ${op?'open':''} ${arm?'arm':''}"><div class="badges">${alg?'<span class="alg">Uczulenie</span>':''}${op?'<span class="badge">Otwarty</span>':''}${d.sample?'<span class="badge alt">Przykład</span>':''}</div>
+ return `<article class="tile ${op?'open':''} ${arm?'arm':''}"><div class="badges">${alg?'<span class="alg">Uczulenie</span>':''}${op?'<span class="tbadge">Otwarty</span>':''}${d.sample?'<span class="tbadge alt">Przykład</span>':''}</div>
  <button class="tmain" data-act="open" data-id="${d.id}" aria-label="Otwórz wywiad ${esc(nm||'bez inicjałów')}"><span class="thd"><span class="ini" aria-hidden="true">${esc(nm.slice(0,3).toUpperCase()||'?')}</span>
  <span class="tt"><b>${esc(nm||'Bez inicjałów')}</b><span>${[I.sx==='K'?'kobieta':I.sx==='M'?'mężczyzna':'',I.a!=null?I.a+' l.':''].filter(Boolean).join(', ')||'brak danych pacjenta'}</span></span></span>
  <span class="tcc">${cc.length?esc(cc.join(', ')):'<span class="tmeta">dolegliwości jeszcze nie wpisane</span>'}</span>
@@ -1417,7 +1508,7 @@ const renderList=()=>{$('savedlist').innerHTML=DB.list.slice().sort((a,b)=>(b.id
  <span class="tbar" aria-hidden="true"><i style="width:${I.n?Math.round(100*I.ok/I.n):0}%"></i></span></button>
  ${arm?`<div class="tconf"><p>Usunąć ten wywiad na stałe? Tego nie da się cofnąć.</p><button class="btn danger" data-act="delok" data-id="${d.id}">Usuń na stałe</button><button class="btn" data-act="delno">Anuluj</button></div>`:`<div class="tfoot"><button class="btn danger" data-act="del" data-id="${d.id}">Usuń</button></div>`}</article>`}).join('')};
 let VIEW='lista',PREVV='lista';
-const view=v=>{if(v==='sciaga'&&VIEW!=='sciaga')PREVV=VIEW;VIEW=v;delArm=null;['wywiad','podsumowanie','sciaga','skale','lista'].forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('home',v==='lista');document.body.classList.toggle('ref',v==='sciaga');$('brandsub').textContent=v==='sciaga'?'Ściąga do wywiadu':'Zapisane wywiady';requestAnimationFrame(setTop);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+const view=v=>{if(v==='sciaga'&&VIEW!=='sciaga')PREVV=VIEW;VIEW=v;delArm=null;['wywiad','podsumowanie','sciaga','skale','lista'].forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('home',v==='lista');document.body.classList.toggle('refv',v==='sciaga');$('brandsub').textContent=v==='sciaga'?'Ściąga do wywiadu':'Zapisane wywiady';requestAnimationFrame(setTop);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
  if(v==='podsumowanie')renderSum();if(v==='lista')renderList();if(v==='skale')renderCalcs();if(v==='wywiad')renderAll();window.scrollTo({top:0})};
 
 let tmr;const later=()=>{clearTimeout(tmr);tmr=setTimeout(()=>{save();renderNav();renderTop()},250)};
@@ -1488,7 +1579,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 });
 $('regen').onclick=()=>renderSum(true);
 $('sumnote').addEventListener('click',e=>{if(e.target.id!=='sumundo')return;const d=cur();if(!d.sumPrev)return;d.sumEd=d.sumPrev;d.sumBase=d.sumPrevBase;delete d.sumPrev;delete d.sumPrevBase;save();renderSum()});
-const APPV='2026-12-06.3',APPDATE='06.12.2026';
+const APPV='2026-12-06.4',APPDATE='06.12.2026';
 const ioMsg=t=>{$('iomsg').textContent=t};
 const exportAll=async()=>{const data={app:'wywiad-labnuk',format:1,exported:new Date().toISOString(),list:DB.list};
  const name=`wywiady-${new Date().toISOString().slice(0,10)}.json`;const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
