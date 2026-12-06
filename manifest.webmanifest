@@ -1,7 +1,7 @@
 {
-  "name": "Wywiad lekarski Lab-NUK",
+  "name": "Wywiad lekarski",
   "short_name": "Wywiad",
-  "description": "Prowadzenie wywiadu lekarskiego wg skryptu Lab-NUK, z wywiadem ukierunkowanym i skalami klinicznymi.",
+  "description": "Prowadzenie wywiadu lekarskiego z wywiadem ukierunkowanym i skalami klinicznymi.",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",

@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<title>Wywiad lekarski Lab-NUK</title>
+<title>Wywiad lekarski</title>
 <style>
 /* VOICE work: clinical, calm, used on an iPad at the bedside, tapped not typed
    IDEA a paper "historia choroby" form where answers are ticked from printed options, blue ballpoint for marks, red only for allergy and gaps
@@ -349,7 +349,7 @@ textarea,input[type=text],input[type=number],input[type=date],input[type=passwor
 label.f{align-content:start;grid-auto-rows:min-content}
 /* summary & scales: one column width for header text and content */
 #v-podsumowanie>div,#v-skale>div{max-width:980px}
-#v-podsumowanie .lead,#v-skale .lead{max-width:none}
+#v-podsumowanie .lead,#v-skale .lead,#v-lista .lead,#v-sciaga .lead{max-width:none}
 #sum{max-width:none}
 details.help{margin:-4px 0 12px;font-size:.88rem;color:var(--mute)}
 details.help summary{cursor:pointer;color:var(--pen);min-height:44px;display:flex;align-items:center;list-style:none}
@@ -432,7 +432,7 @@ details.miss a:hover{text-decoration-color:currentColor}
   <section class="view" id="v-sciaga" hidden>
     <div>
       <h1>Ściąga do wywiadu</h1>
-      <p class="lead">Na podstawie skryptu Lab-NUK (Zakład Dydaktyki Medycznej UJ CM, wyd. VI, 2019). Skale NYHA i CCS to standardowe definicje spoza skryptu, bo skrypt tylko je wymienia.</p>
+      <p class="lead">Schematy i skale, które warto mieć pod ręką przy wywiadzie.</p>
       <div class="ref">
         <section><h2>Kolejność wywiadu</h2><ul>
           <li>Wprowadzenie: przedstaw się, wyjaśnij cel, zbierz dane, ustal powód zgłoszenia</li>
@@ -444,6 +444,14 @@ details.miss a:hover{text-decoration-color:currentColor}
           <li>Na koniec: czy pacjent chce coś dodać; potem badanie przedmiotowe</li></ul></section>
         <section><h2>SOCRATES</h2><dl>
           <dt>S</dt><dd>site, umiejscowienie</dd><dt>O</dt><dd>onset, początek</dd><dt>C</dt><dd>characteristics, charakter</dd><dt>R</dt><dd>radiation, promieniowanie</dd><dt>A</dt><dd>associated, objawy towarzyszące</dd><dt>T</dt><dd>timing, przebieg w czasie</dd><dt>E</dt><dd>exacerbating / alleviating, czynniki nasilające i łagodzące</dd><dt>S</dt><dd>severity, nasilenie</dd></dl></section>
+        <section><h2>SAMPLE</h2><dl>
+          <dt>S</dt><dd>signs and symptoms, objawy: co dolega, od kiedy</dd>
+          <dt>A</dt><dd>allergies, uczulenia: na co i jaka reakcja</dd>
+          <dt>M</dt><dd>medications, leki: stałe, doraźne, bez recepty, ostatnia dawka</dd>
+          <dt>P</dt><dd>past medical history, przebyte choroby, operacje, hospitalizacje; u kobiet możliwa ciąża</dd>
+          <dt>L</dt><dd>last oral intake, ostatni posiłek i płyny (u kobiet też ostatnia miesiączka)</dd>
+          <dt>E</dt><dd>events, zdarzenia poprzedzające: co się działo przed wystąpieniem objawów</dd></dl>
+          <p class="note">Szybki wywiad w stanach nagłych, gdy nie ma czasu na pełny.</p></section>
         <section><h2>Perspektywa pacjenta (illness)</h2><ul>
           <li>Co myśli i wie o przyczynie problemu</li><li>Emocje, zwłaszcza obawy: czego konkretnie dotyczą</li><li>Oczekiwania wobec lekarza i opieki</li><li>Wpływ na pracę, dom, życie społeczne, role rodzinne</li><li>Wcześniejsze doświadczenia z podobną chorobą, własne lub w rodzinie</li><li>Co pacjent już zrobił: leki bez recepty, domowe sposoby</li></ul></section>
         <section><h2>Techniki komunikacyjne</h2><dl>
@@ -466,14 +474,14 @@ details.miss a:hover{text-decoration-color:currentColor}
   <section class="view" id="v-skale" hidden>
     <div>
       <h1>Skale i kalkulatory</h1>
-      <p class="lead">Te same skale pojawiają się w wywiadzie ukierunkowanym przy pasujących objawach; wynik jest wspólny i trafia do podsumowania. Wiek i płeć wypełniają się z danych pacjenta. Kryteria z dopiskiem „badanie” lub „laboratorium” wymagają badania przedmiotowego albo wyników. Wybór skal i progi interpretacji są spoza skryptu Lab-NUK.</p>
+      <p class="lead">Te same skale pojawiają się w wywiadzie ukierunkowanym przy pasujących objawach; wynik jest wspólny i trafia do podsumowania. Wiek i płeć wypełniają się z danych pacjenta. Kryteria z dopiskiem „badanie” lub „laboratorium” wymagają badania przedmiotowego albo wyników.</p>
       <div id="calclist"></div>
     </div>
   </section>
   <section class="view" id="v-lista" hidden>
     <div>
       <h1>Zapisane wywiady</h1>
-      <p class="lead">Stuknij kafelek, żeby otworzyć wywiad. Zakładki Wywiad, Podsumowanie i Skale dotyczą zawsze otwartego wywiadu, oznaczonego niebieską ramką; Ściąga jest wspólna dla wszystkich. Przy prawdziwych pacjentach wpisuj tylko inicjały.</p>
+      <p class="lead">Stuknij kafelek, żeby otworzyć wywiad. Przy prawdziwych pacjentach wpisuj tylko inicjały.</p>
       <div class="btns"><button class="btn pri" data-act="new">+ Nowy wywiad</button></div>
       <div class="tiles" id="savedlist"></div>
       <details class="settings" id="settings">
@@ -671,7 +679,7 @@ const SECTIONS=[
   O('s9','Ogólna satysfakcja z życia','',[Q('','zadowolony|częściowo|niezadowolony',1)])]},
  {id:'subst',t:'Używki',en:'Substance use',req:1,items:[
   Y('x1','Papierosy','',1,{py:1,q:[Q('Status','pali|rzucił',1),Q('Sztuk dziennie','5|10|15|20|30|40',1),Q('Ile lat','5|10|15|20|30|40|50',1),Q('Rzucił','<1 rok temu|1–10 lat temu|>10 lat temu',1)]}),
-  Y('x2','Alkohol','porcja ≈ 10 g etanolu, np. piwo 250 ml (przelicznik spoza skryptu)',1,{q:[Q('Rodzaj','piwo|wino|wódka'),Q('Jak często','okazjonalnie|co tydzień|kilka razy w tygodniu|codziennie',1),Q('Ilość naraz','1–2 porcje|3–4 porcje|≥5 porcji',1)]}),
+  Y('x2','Alkohol','porcja ≈ 10 g etanolu, np. piwo 250 ml',1,{q:[Q('Rodzaj','piwo|wino|wódka'),Q('Jak często','okazjonalnie|co tydzień|kilka razy w tygodniu|codziennie',1),Q('Ilość naraz','1–2 porcje|3–4 porcje|≥5 porcji',1)]}),
   Y('x3','Narkotyki, substancje psychoaktywne','',1,{q:[Q('Jakie','marihuana|amfetamina|kokaina|opioidy|dopalacze|inne'),Q('Jak często','próbował|okazjonalnie|regularnie',1)]})]},
  {id:'past',t:'Choroby przebyte',en:'Past medical history',req:1,items:[
   Y('b1','Pobyty w szpitalu','',1,{q:[Q('Oddział','kardiologia|choroby wewnętrzne|chirurgia|ortopedia|ginekologia|położnictwo|neurologia|psychiatria|inny'),Q('Kiedy','<1 rok|1–5 lat|>5 lat')]}),
@@ -702,7 +710,7 @@ const SEC=SECTIONS.filter(s=>s.id);
 const ITEMS={};SEC.forEach(s=>s.items.forEach(i=>{if(i.id)ITEMS[i.id]=Object.assign(i,{sec:s.id})}));
 
 /* complaint card: option groups depend on the complaint type */
-/* guided pathways: chosen main problem → targeted interview; clinical additions beyond the Lab-NUK script */
+/* guided pathways: chosen main problem → targeted interview */
 const RF=(id,t,h,x)=>Object.assign(Y(id,t,h,0,x),{rf:1});
 const ONSET='dziś|wczoraj|2–7 dni|1–4 tyg.|1–6 mies.|>6 mies.';
 const ASSOC='gorączka|duszność|kołatanie serca|poty|nudności|wymioty|biegunka|kaszel|zawroty głowy|omdlenie|osłabienie|utrata masy ciała|brak';
@@ -1348,7 +1356,7 @@ const setArr=(key,arr)=>{const r=key.split('|'),d=cur();
 const chipsHTML=(key,o,s,sel,g)=>`<div class="cs ${g||''}" role="group">${o.map(x=>`<button class="chip" data-chip="${esc(key)}" data-o="${esc(x)}"${s?' data-s="1"':''} aria-pressed="${sel.includes(x)}">${esc(x)}</button>`).join('')}</div>`;
 const grpHTML=(key,label,o,s,g,letter)=>`<div class="cg"><span class="cl">${letter?`<i>${letter}</i>`:''}${esc(label)}</span>${chipsHTML(key,o,s,getArr(key),g)}</div>`;
 
-const pyTxt=()=>{const f=fv(ITEMS.x1);const n=parseFloat((f.q1||[])[0]),y=parseFloat((f.q2||[])[0]);if(!(n&&y))return'';const v=n/20*y;return `≈ ${v%1?v.toFixed(1).replace('.',','):v} paczkolat (sztuki/20 × lata; przelicznik spoza skryptu)`};
+const pyTxt=()=>{const f=fv(ITEMS.x1);const n=parseFloat((f.q1||[])[0]),y=parseFloat((f.q2||[])[0]);if(!(n&&y))return'';const v=n/20*y;return `≈ ${v%1?v.toFixed(1).replace('.',','):v} paczkolat (sztuki/20 × lata)`};
 const badges=i=>(must55(i)?`<span class="badge must">obowiązkowo ≥55 r.ż.</span>`:'')+(i.opt?`<span class="badge">specjalistyczny</span>`:'');
 const noteHTML=(id,n,lbl)=>n||ans(id).nOpen?`<textarea id="n-${id}" data-note="${id}" placeholder="Uwagi…" aria-label="Uwagi: ${esc(lbl)}">${esc(n)}</textarea>`:`<button class="notebtn" data-addnote="${id}">Dopisz uwagę</button>`;
 const groupsHTML=i=>(i.q||[]).map((g,n)=>grpHTML(`i|${i.id}|${n}`,g.l,g.o,g.s,g.g)).join('');
@@ -1415,10 +1423,10 @@ const flow=()=>{const ch=chosen(),f=[SB('intro'),SB('cc'),...ch.map(p=>p.sec),SB
  return{main:f,rel:r,other:o,all:f.concat(r,o)}};
 const psyHigh=()=>{const v={};const C=CALCS.cssrs,st=cst('cssrs'),x=cx();C.c.forEach(c=>{v[c.k]=critVal(C,c,st,x).v});return !!(v.q4||v.q5||v.q6==='tak, w ostatnich 3 miesiącach'||['ps3','ps4','ps8'].some(k=>ans(k).v==='+')||(ans('ps6').v==='+'&&((fv(ITEMS.ps6).q0)||[]).includes('w ostatnich 3 miesiącach')))};
 const psySafety=()=>`<div class="psysafe ${psyHigh()?'hi':''}" id="psysafe"><b>${psyHigh()?'Wysokie ryzyko samobójcze':'Gdy pojawiają się myśli samobójcze'}</b><br>Nie zostawiaj pacjenta samego, zapytaj wprost o plan i dostęp do środków, zgłoś prowadzącemu lub lekarzowi; przy wysokim ryzyku pilna konsultacja psychiatryczna, w bezpośrednim zagrożeniu życia <b>112</b>. Dla pacjenta: <b>800 70 2222</b> (Centrum Wsparcia dla osób dorosłych w kryzysie psychicznym, całodobowo, bezpłatnie), <b>116 123</b> (telefon wsparcia emocjonalnego dla dorosłych).</div>
- <p class="lead">Moduł poza skryptem Lab-NUK: podstawowy wywiad psychiatryczny i skale przesiewowe (C-SSRS, PHQ-9, GAD-7). Nie zastępuje badania psychiatrycznego.</p>`;
+ <p class="lead">Podstawowy wywiad psychiatryczny i skale przesiewowe (C-SSRS, PHQ-9, GAD-7). Nie zastępuje badania psychiatrycznego.</p>`;
 const psyToggle=()=>`<div class="btns" style="margin:4px 0 8px">${cur().psych?`<button class="btn" data-go="pw-psych">Przejdź do wywiadu psychiatrycznego →</button><button class="btn ghost" data-act="psyoff">Usuń wywiad psychiatryczny</button>`:`<button class="btn" data-act="psyon">Dodaj wywiad psychiatryczny</button><span class="note">gdy pacjent zgłasza obniżony nastrój, lęk lub myśli samobójcze</span>`}</div>`;
 const secHTML=s=>{const F=flow(),vi=F.all.indexOf(s),prev=F.all[vi-1],next=F.all[vi+1],isClose=s.id==='close';
- const lead=s.pw?'Pytania pod wybrany problem, czerwone flagi na górze. Pytania z układów, które się tu pojawiają, zapisują się też w swoich sekcjach. Ta część wykracza poza skrypt Lab-NUK: to standardowe pytania różnicujące, sprawdź je z prowadzącym.':s.must?'Zadaj każdej pacjentce, niezależnie od zgłaszanych dolegliwości.':s.sys?(F.rel.includes(s)?'Układ powiązany z wybranym problemem: dopytaj szczegółowo.':'Dodatkowo: zapytaj krótko, rozwiń przy dodatnich odpowiedziach.'):'';
+ const lead=s.pw?'Pytania pod wybrany problem, czerwone flagi na górze. Pytania z układów, które się tu pojawiają, zapisują się też w swoich sekcjach. To standardowe pytania różnicujące; sprawdź je z prowadzącym.':s.must?'Zadaj każdej pacjentce, niezależnie od zgłaszanych dolegliwości.':s.sys?(F.rel.includes(s)?'Układ powiązany z wybranym problemem: dopytaj szczegółowo.':'Dodatkowo: zapytaj krótko, rozwiń przy dodatnich odpowiedziach.'):'';
  const u55=s.id==='uro'&&age()>=55?`Pacjent ma ≥55 lat: ${SEX()==='K'?'zapytaj o nietrzymanie moczu':SEX()==='M'?'zapytaj o trudności z oddawaniem moczu':'zapytaj kobiety o nietrzymanie, mężczyzn o trudności z oddawaniem moczu'} niezależnie od dolegliwości.`:'';
  return `<div class="sechead"><h1>${esc(s.t)}<span class="en">${esc(s.en)}</span></h1>${bulkHTML(s)}</div>
  ${lead?`<p class="lead">${lead}</p>`:''}${u55?`<p class="lead">${u55}</p>`:''}
@@ -1526,7 +1534,7 @@ const missing=()=>{const m=[],c=cur();SEC.filter(s=>(s.req||s.must)&&visible(s)&
   if(s.sp==='meds'){if(!c.meds.some(q=>q.n)&&!ans('nomeds').v)x.unshift({t:'lista leków'});if(!c.all.some(q=>q.n)&&!c.noAll)x.unshift({t:'uczulenia'})}
   if(x.length)m.push([s.t,x,s.id])});
  SEC.forEach(s=>s.items.forEach(i=>{if(i.id&&must55(i)&&!filled(i))m.push([s.t,[{t:i.t+' (≥55 r.ż.)',id:i.id}],s.id])}));
- chosen().forEach(p=>{const x=p.sec.items.filter(i=>i.rf&&iv(i)&&!filled(i)).map(i=>({t:i.t,id:i.id}));if(x.length)m.push([`Czerwone flagi, ${p.title} (spoza skryptu)`,x,p.sec.id])});return m};
+ chosen().forEach(p=>{const x=p.sec.items.filter(i=>i.rf&&iv(i)&&!filled(i)).map(i=>({t:i.t,id:i.id}));if(x.length)m.push([`Czerwone flagi, ${p.title}`,x,p.sec.id])});return m};
 let SUMTXT='',EDITED=0;
 let SUMBASE='',SUMT=0,SUMD=null;
 const sumNote=()=>{const d=cur();$('sumnote').innerHTML=d.sumEd&&d.sumBase!==SUMBASE?'<div class="miss"><b>Formularz zmienił się po Twoich ręcznych poprawkach.</b> Widzisz wersję z poprawkami, bez nowych danych. „Odśwież z formularza” wstawi nowe dane w miejsce poprawek (będzie można cofnąć).</div>':d.sumEd?'<p class="note">Widzisz tekst z Twoimi ręcznymi poprawkami.</p>':d.sumPrev?'<p class="note">Tekst wstawiony od nowa z formularza. <button class="btn ghost" id="sumundo">Cofnij: przywróć moje poprawki</button></p>':''};
@@ -1535,7 +1543,7 @@ const renderSum=(force)=>{if(SUMT)sumStore();const N=summary(),d=cur(),gen=sumHT
  if(d.sumEd){$('sum').innerHTML=d.sumEd;EDITED=1}else{$('sum').innerHTML=gen;EDITED=0}
  sumNote();const m=missing();
  const nM=m.reduce((a,x)=>a+x[1].length,0);
- $('missing').innerHTML=m.length?`<details class="miss" id="missd"${MISSOPEN?' open':''}><summary><b>Brakuje w wywiadzie: ${nM}</b><span class="note">pogrubione elementy skryptu i niezapytane czerwone flagi · stuknij, żeby przejść do pytania</span></summary><ul>${m.map(x=>`<li><a href="#" class="msec" data-goitem="${esc(x[2])}|">${esc(x[0])}</a>: ${x[1].map(i=>`<a href="#" data-goitem="${esc(x[2])}|${esc(i.id||'')}">${esc(i.t)}</a>`).join(', ')}</li>`).join('')}</ul></details>`:'<p class="note okmiss">✓ Wszystkie pogrubione elementy poza układami są uzupełnione.</p>'};
+ $('missing').innerHTML=m.length?`<details class="miss" id="missd"${MISSOPEN?' open':''}><summary><b>Brakuje w wywiadzie: ${nM}</b><span class="note">pogrubione (kluczowe) pytania i niezapytane czerwone flagi · stuknij, żeby przejść do pytania</span></summary><ul>${m.map(x=>`<li><a href="#" class="msec" data-goitem="${esc(x[2])}|">${esc(x[0])}</a>: ${x[1].map(i=>`<a href="#" data-goitem="${esc(x[2])}|${esc(i.id||'')}">${esc(i.t)}</a>`).join(', ')}</li>`).join('')}</ul></details>`:'<p class="note okmiss">✓ Wszystkie pogrubione elementy poza układami są uzupełnione.</p>'};
 let MISSOPEN=false;
 const goItem=(sec,id)=>{view('wywiad');go(sec);if(!id)return;requestAnimationFrame(()=>{const r=document.querySelector(`[data-row="${id}"]`);if(!r)return;r.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),2200);const f=r.querySelector('button,input,textarea');if(f)f.focus({preventScroll:true})})};
 const CWHERE=id=>{const w=[];Object.entries(PCALC).forEach(([p,ids])=>{if(ids.includes(id))w.push(PATHS.find(x=>x.id===p).title)});if(SCALC.subst.includes(id))w.push('używki');if(SCALC.physio.includes(id))w.push('czynności fizjologiczne');return w.join(', ')};
@@ -1625,7 +1633,7 @@ $('regen').onclick=()=>renderSum(true);
 $('missing').addEventListener('toggle',e=>{if(e.target.id==='missd')MISSOPEN=e.target.open},true);
 $('missing').addEventListener('click',e=>{const a=e.target.closest('[data-goitem]');if(!a)return;e.preventDefault();const[sec,id]=a.dataset.goitem.split('|');goItem(sec,id)});
 $('sumnote').addEventListener('click',e=>{if(e.target.id!=='sumundo')return;const d=cur();if(!d.sumPrev)return;d.sumEd=d.sumPrev;d.sumBase=d.sumPrevBase;delete d.sumPrev;delete d.sumPrevBase;save();renderSum()});
-const APPV='2026-12-06.8',APPDATE='06.12.2026';
+const APPV='2026-12-06.9',APPDATE='06.12.2026';
 const ioMsg=t=>{$('iomsg').textContent=t};
 const exportAll=async()=>{const data={app:'wywiad-labnuk',format:1,exported:new Date().toISOString(),list:DB.list};
  const name=`wywiady-${new Date().toISOString().slice(0,10)}.json`;const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});

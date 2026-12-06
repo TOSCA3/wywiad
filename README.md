@@ -1,6 +1,6 @@
-# Wywiad lekarski Lab-NUK
+# Wywiad lekarski
 
-Aplikacja do prowadzenia wywiadu lekarskiego według skryptu Lab-NUK (Zakład Dydaktyki Medycznej UJ CM): wywiad ukierunkowany pod główny problem, czerwone flagi, skale kliniczne i gotowe podsumowanie do skopiowania.
+Aplikacja do prowadzenia wywiadu lekarskiego: wywiad ukierunkowany pod główny problem, czerwone flagi, skale kliniczne i gotowe podsumowanie do skopiowania.
 
 ## Instalacja na iPadzie
 1. Otwórz adres aplikacji w Safari.
@@ -11,4 +11,4 @@ Aplikacja do prowadzenia wywiadu lekarskiego według skryptu Lab-NUK (Zakład Dy
 Wywiady zapisują się wyłącznie na urządzeniu (pamięć przeglądarki). Nic nie trafia na serwer ani do tego repozytorium. Kopię zapasową robi się w zakładce **Zapisane → Eksportuj wszystkie do pliku**.
 
 ## Zastrzeżenie
-Narzędzie dydaktyczne. Pytania wywiadu ukierunkowanego, czerwone flagi i skale wykraczają poza skrypt Lab-NUK i nie zastępują oceny klinicznej ani aktualnych wytycznych.
+Narzędzie dydaktyczne. Pytania wywiadu ukierunkowanego, czerwone flagi i skale nie zastępują oceny klinicznej ani aktualnych wytycznych.
