@@ -37,14 +37,14 @@ button{touch-action:manipulation}
 .tabs{display:flex;gap:4px}
 .tabs button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 16px;min-height:44px;font-size:15px;cursor:pointer;flex:none}
 .tabs button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.prog{height:3px;background:var(--line)}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;flex:1 1 100%;margin:0 8px 2px 0}
 .prog i{display:block;height:100%;background:var(--pen);width:0;transition:width .3s}
-.allergy{background:var(--red);color:#fff;font-weight:600;font-size:15px;padding:6px 16px;text-align:center}
+.allergy{background:var(--red);color:#fff;font-weight:600;font-size:15px;padding:6px 12px;border-radius:10px;flex:1 1 100%}
 .wrap{max-width:1280px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .view{display:grid;gap:24px}
 .view[hidden]{display:none}
 #v-wywiad{grid-template-columns:230px minmax(0,1fr);align-items:start}
-.secnav{position:sticky;top:96px;display:flex;flex-direction:column;gap:2px;max-height:calc(100svh - 110px);overflow:auto;-webkit-overflow-scrolling:touch}
+.secnav{position:sticky;top:calc(var(--toph,96px) + 8px);display:flex;flex-direction:column;gap:2px;max-height:calc(100svh - var(--toph,96px) - 16px);overflow:auto;-webkit-overflow-scrolling:touch}
 .secnav button{flex:none;display:flex;justify-content:space-between;gap:8px;align-items:baseline;text-align:left;border:0;background:none;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:15px;min-height:42px}
 .secnav button.sub{padding-left:22px}
 .secnav button[aria-current=true]{font-weight:600;box-shadow:inset 3px 0 0 var(--pen)}
@@ -167,23 +167,36 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .casehd b{font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .case .tabs button{background:var(--bg)}
 .case .tabs button[aria-current=true]{background:var(--pen);color:var(--penink);border-color:var(--pen)}
-body.home .case,body.home .homebtn{display:none}
+body.home .case,body.home #homebtn,body.home #backbtn{display:none}
 body:not(.home) .brand{display:none}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:14px 0 24px}
+body.ref .case,body.ref #homebtn,body.ref #refbtn{display:none}
+body:not(.ref) #backbtn{display:none}
+body.ref .brand{display:flex}
+.secnav .n .ck{color:var(--okink);font-weight:700;margin-right:2px}
+.chips button .ck{font-weight:700;margin-right:3px}
+.tile.arm{border-color:var(--red)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tconf{display:flex;flex-wrap:wrap;gap:8px;padding:0 10px 10px}
+.tconf .btn{min-height:44px;flex:1 1 auto}
+.tconf .btn.danger{background:var(--red);color:#fff;border-color:var(--red)}
+.tconf p{flex:1 1 100%;margin:0;font-size:14px;color:var(--red);font-weight:600}
+.alg{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--red);color:#fff}
+@media (max-height:700px){.top{position:static}.chips{top:0}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:14px 0 24px}
 .tile{position:relative;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .tile.open{border:2px solid var(--pen);background:var(--panel)}
-.tmain{flex:1;display:flex;flex-direction:column;gap:3px;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:10px 12px 6px;cursor:pointer}
+.tmain{flex:1;display:flex;flex-direction:column;gap:3px;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:8px 12px 6px;cursor:pointer}
 .tmain:focus-visible{outline:2px solid var(--pen);outline-offset:-4px;border-radius:12px}
-.thd{display:flex;align-items:center;gap:8px;padding-right:64px}
+.thd{display:flex;align-items:center;gap:8px}
 .ini{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--panel);border:1px solid var(--line);font-size:13px}
 .tile.open .ini{background:var(--pen);color:var(--penink);border-color:var(--pen)}
 .tt{min-width:0}.tt b{display:block;font-size:15px;line-height:1.2}.tt span,.tmeta{font-size:13px;color:var(--mute);line-height:1.3}
 .tcc{font-size:14px;line-height:1.3;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tbar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:4px}.tbar i{display:block;height:100%;background:var(--okink)}
-.badges{position:absolute;top:8px;right:8px;display:flex;gap:4px}
+.badges{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px 0}.badges:empty{display:none}
 .badge{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--pen);color:var(--penink)}.badge.alt{background:var(--line);color:var(--ink)}
 .tfoot{display:flex;justify-content:flex-end;padding:0 8px 8px}
-.tfoot .btn{min-height:32px;padding:2px 10px;font-size:13px}
+.tfoot .btn{min-height:44px;padding:4px 14px;font-size:14px}
 .tile.new{border-style:dashed;flex-direction:row;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:inherit;color:var(--pen);border-color:var(--pen);min-height:56px}
 .tile.new .plus{font-size:26px;line-height:1;font-weight:300}
 .tile.new b{font-size:15px}
@@ -250,20 +263,21 @@ body.locked .top,body.locked main{visibility:hidden}
 </div>
 <header class="top" id="top">
   <div class="bar">
-    <div class="brand" id="brand"><b>Wywiad lekarski</b><span class="pt">Zapisane wywiady</span></div>
+    <div class="brand" id="brand"><b>Wywiad lekarski</b><span class="pt" id="brandsub">Zapisane wywiady</span></div>
     <button class="homebtn" id="homebtn" data-v="lista" aria-label="Wróć do listy zapisanych wywiadów"><span aria-hidden="true">‹</span> Wszystkie wywiady</button>
+    <button class="homebtn" id="backbtn" data-act="back"><span aria-hidden="true">‹</span> Wróć</button>
+    <button class="homebtn" id="refbtn" data-v="sciaga">Ściąga</button>
     <div class="case" id="casebar">
       <div class="casehd"><span class="caselbl">Otwarty wywiad</span><b id="pt">nowy wywiad</b></div>
       <nav class="tabs" id="tabs" aria-label="Widoki otwartego wywiadu">
         <button data-v="wywiad" aria-current="true">Wywiad</button>
         <button data-v="podsumowanie">Podsumowanie</button>
         <button data-v="skale">Skale</button>
-        <button data-v="sciaga">Ściąga</button>
       </nav>
+      <div class="allergy" id="allergy" role="status" hidden></div>
+      <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
     </div>
   </div>
-  <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
-  <div class="allergy" id="allergy" hidden></div>
 </header>
 
 <main class="wrap">
@@ -330,7 +344,8 @@ body.locked .top,body.locked main{visibility:hidden}
   <section class="view" id="v-lista" hidden>
     <div>
       <h1>Zapisane wywiady</h1>
-      <p class="lead">Stuknij kafelek, żeby otworzyć wywiad. Zakładki Wywiad, Podsumowanie, Skale i Ściąga dotyczą zawsze otwartego wywiadu, oznaczonego niebieską ramką. Przy prawdziwych pacjentach wpisuj tylko inicjały.</p>
+      <p class="lead">Stuknij kafelek, żeby otworzyć wywiad. Zakładki Wywiad, Podsumowanie i Skale dotyczą zawsze otwartego wywiadu, oznaczonego niebieską ramką; Ściąga jest wspólna dla wszystkich. Przy prawdziwych pacjentach wpisuj tylko inicjały.</p>
+      <div class="btns"><button class="btn pri" data-act="new">+ Nowy wywiad</button></div>
       <div class="tiles" id="savedlist"></div>
       <details class="settings" id="settings">
       <summary><span class="sic" aria-hidden="true">⚙</span><span><b>Ustawienia</b><span class="ssub">Kopia zapasowa, instalacja na iPadzie, aktualizacja · <span id="ver2"></span></span></span></summary>
@@ -1282,12 +1297,13 @@ const secHTML=s=>{const F=flow(),vi=F.all.indexOf(s),prev=F.all[vi-1],next=F.all
  ${calcsBlock(s.pw?PCALC[s.pw.id]:SCALC[s.id])}
  <div class="pager">${prev?`<button class="btn ghost" data-go="${prev.id}">← ${esc(prev.t)}</button>`:'<span></span>'}${isClose||!next?`<span class="btns" style="margin:0">${next?`<button class="btn ghost" data-go="${next.id}">Dodatkowo: ${esc(next.t)}</button>`:''}<button class="btn pri" data-view="podsumowanie">Podsumowanie →</button></span>`:`<button class="btn pri" data-go="${next.id}">${esc(next.t)} →</button>`}</div>`};
 
-const navBtn=(s,chip,sub,opt)=>{const[d,t]=secCount(s);const st=d>=t?'ok':'todo';return `<button data-go="${s.id}" class="${sub&&!chip?'sub':''} ${st}" aria-current="${s.id===SECI}"><span>${esc(s.t)}</span><span class="n ${d===t?'full':''}">${d}/${t}</span></button>`};
+const navBtn=(s,chip,sub,opt)=>{const[d,t]=secCount(s);const st=d>=t?'ok':'todo';return `<button data-go="${s.id}" class="${sub&&!chip?'sub':''} ${st}" aria-current="${s.id===SECI}"><span>${esc(s.t)}</span><span class="n ${d>=t?'full':''}">${d>=t?'<span class="ck" aria-hidden="true">✓</span>':''}${d}/${t}${d>=t?'<span class="vh"> – kompletne</span>':''}</span></button>`};
 const navHTML=chip=>{const F=flow(),gap=t=>chip?'':`<div class="gap">${t}</div>`;
  return F.main.map(s=>navBtn(s,chip,!!s.pw)).join('')+(F.rel.length?gap('Dodatkowo: układy powiązane')+F.rel.map(s=>navBtn(s,chip,1,1)).join(''):'')+(F.other.length?gap(F.rel.length?'Pozostałe układy':'Dodatkowo: układy')+F.other.map(s=>navBtn(s,chip,1,1)).join(''):'')};
 
 const $=id=>document.getElementById(id);
-const setTop=()=>document.documentElement.style.setProperty('--toph',$('top').offsetHeight+'px');
+const setTop=()=>document.documentElement.style.setProperty('--toph',(getComputedStyle($('top')).position==='static'?0:$('top').offsetHeight)+'px');
+addEventListener('resize',()=>setTop());
 let PDOWN=0,NAVP=0;
 document.addEventListener('pointerdown',()=>{PDOWN=1},true);
 document.addEventListener('pointerup',()=>{PDOWN=0;if(NAVP)setTimeout(()=>{NAVP=0;renderNav()},60)},true);
@@ -1391,16 +1407,17 @@ const renderSum=(force)=>{if(SUMT)sumStore();const N=summary(),d=cur(),gen=sumHT
 const CWHERE=id=>{const w=[];Object.entries(PCALC).forEach(([p,ids])=>{if(ids.includes(id))w.push(PATHS.find(x=>x.id===p).title)});if(SCALC.subst.includes(id))w.push('używki');if(SCALC.physio.includes(id))w.push('czynności fizjologiczne');return w.join(', ')};
 const renderCalcs=()=>{$('calclist').innerHTML=Object.keys(CALCS).map(id=>`<p class="note cwhere">Przy: ${esc(CWHERE(id))}</p>${calcHTML(id)}`).join('')};
 const ccNames=d=>(d.cc||[]).filter(x=>(x.typ||[]).length).map(x=>x.typ[0]==='inne'?(x.other||'inna dolegliwość'):x.typ[0]);
-const tileInfo=d=>{const keep=DB.cur;DB.cur=d.id;try{const sx=SEX(),a=age(),F=flow().main;let dn=0,tt=0;F.forEach(s=>{const[x,y]=secCount(s);dn+=Math.min(x,y);tt+=y});return{sx,a,pct:tt?Math.round(100*dn/tt):0}}catch(e){return{sx:'',a:null,pct:0}}finally{DB.cur=keep}};
-const renderList=()=>{$('savedlist').innerHTML=`<button class="tile new" data-act="new"><span class="plus" aria-hidden="true">+</span><b>Nowy wywiad</b></button>`+DB.list.slice().sort((a,b)=>(b.id===DB.cur)-(a.id===DB.cur)||b.up-a.up).map(d=>{const I=tileInfo(d),cc=ccNames(d),op=d.id===DB.cur,nm=(d.p.name||'').trim();
- return `<article class="tile ${op?'open':''}"><div class="badges">${op?'<span class="badge">Otwarty</span>':''}${d.sample?'<span class="badge alt">Przykład</span>':''}</div>
+const tileInfo=d=>{const keep=DB.cur;DB.cur=d.id;try{const sx=SEX(),a=age(),F=flow().main;let ok=0;F.forEach(s=>{const[x,y]=secCount(s);if(x>=y)ok++});return{sx,a,ok,n:F.length}}catch(e){return{sx:'',a:null,ok:0,n:0}}finally{DB.cur=keep}};
+const renderList=()=>{$('savedlist').innerHTML=DB.list.slice().sort((a,b)=>(b.id===DB.cur)-(a.id===DB.cur)||b.up-a.up).map(d=>{const I=tileInfo(d),cc=ccNames(d),op=d.id===DB.cur,nm=(d.p.name||'').trim(),arm=delArm===d.id,alg=(d.all||[]).some(x=>x.n);
+ return `<article class="tile ${op?'open':''} ${arm?'arm':''}"><div class="badges">${alg?'<span class="alg">Uczulenie</span>':''}${op?'<span class="badge">Otwarty</span>':''}${d.sample?'<span class="badge alt">Przykład</span>':''}</div>
  <button class="tmain" data-act="open" data-id="${d.id}" aria-label="Otwórz wywiad ${esc(nm||'bez inicjałów')}"><span class="thd"><span class="ini" aria-hidden="true">${esc(nm.slice(0,3).toUpperCase()||'?')}</span>
  <span class="tt"><b>${esc(nm||'Bez inicjałów')}</b><span>${[I.sx==='K'?'kobieta':I.sx==='M'?'mężczyzna':'',I.a!=null?I.a+' l.':''].filter(Boolean).join(', ')||'brak danych pacjenta'}</span></span></span>
  <span class="tcc">${cc.length?esc(cc.join(', ')):'<span class="tmeta">dolegliwości jeszcze nie wpisane</span>'}</span>
- <span class="tmeta">${new Date(d.up).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · zebrano ${I.pct}%</span>
- <span class="tbar" aria-hidden="true"><i style="width:${I.pct}%"></i></span></button>
- <div class="tfoot"><button class="btn danger" data-act="del" data-id="${d.id}">Usuń</button></div></article>`}).join('')};
-const view=v=>{['wywiad','podsumowanie','sciaga','skale','lista'].forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('home',v==='lista');requestAnimationFrame(setTop);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+ <span class="tmeta">${new Date(d.up).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · kompletne sekcje: ${I.ok} z ${I.n}</span>
+ <span class="tbar" aria-hidden="true"><i style="width:${I.n?Math.round(100*I.ok/I.n):0}%"></i></span></button>
+ ${arm?`<div class="tconf"><p>Usunąć ten wywiad na stałe? Tego nie da się cofnąć.</p><button class="btn danger" data-act="delok" data-id="${d.id}">Usuń na stałe</button><button class="btn" data-act="delno">Anuluj</button></div>`:`<div class="tfoot"><button class="btn danger" data-act="del" data-id="${d.id}">Usuń</button></div>`}</article>`}).join('')};
+let VIEW='lista',PREVV='lista';
+const view=v=>{if(v==='sciaga'&&VIEW!=='sciaga')PREVV=VIEW;VIEW=v;delArm=null;['wywiad','podsumowanie','sciaga','skale','lista'].forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('home',v==='lista');document.body.classList.toggle('ref',v==='sciaga');$('brandsub').textContent=v==='sciaga'?'Ściąga do wywiadu':'Zapisane wywiady';requestAnimationFrame(setTop);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
  if(v==='podsumowanie')renderSum();if(v==='lista')renderList();if(v==='skale')renderCalcs();if(v==='wywiad')renderAll();window.scrollTo({top:0})};
 
 let tmr;const later=()=>{clearTimeout(tmr);tmr=setTimeout(()=>{save();renderNav();renderTop()},250)};
@@ -1464,11 +1481,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(act==='import'){$('impfile').click();return}
  if(act==='new'){const n=blank();DB.list.push(n);DB.cur=n.id;SECI='intro';save();view('wywiad')}
  if(act==='open'){if(DB.cur!==ds.id){DB.cur=ds.id;SECI='intro'}persist();renderTop();view('wywiad')}
- if(act==='del'){if(delArm!==ds.id){delArm=ds.id;b.textContent='Na pewno usunąć?';return}delArm=null;DB.list=DB.list.filter(x=>x.id!==ds.id);if(!DB.list.length)DB.list.push(blank());if(!DB.list.some(x=>x.id===DB.cur))DB.cur=DB.list[0].id;persist();renderList();renderTop()}
+ if(act==='del'){delArm=ds.id;renderList();const c=document.querySelector('[data-act=delno]');if(c)c.focus();return}
+ if(act==='delno'){delArm=null;renderList();return}
+ if(act==='back'){view(PREVV||'lista');return}
+ if(act==='delok'){delArm=null;DB.list=DB.list.filter(x=>x.id!==ds.id);if(!DB.list.length)DB.list.push(blank());if(!DB.list.some(x=>x.id===DB.cur))DB.cur=DB.list[0].id;persist();renderList();renderTop()}
 });
 $('regen').onclick=()=>renderSum(true);
 $('sumnote').addEventListener('click',e=>{if(e.target.id!=='sumundo')return;const d=cur();if(!d.sumPrev)return;d.sumEd=d.sumPrev;d.sumBase=d.sumPrevBase;delete d.sumPrev;delete d.sumPrevBase;save();renderSum()});
-const APPV='2026-12-06.2',APPDATE='06.12.2026';
+const APPV='2026-12-06.3',APPDATE='06.12.2026';
 const ioMsg=t=>{$('iomsg').textContent=t};
 const exportAll=async()=>{const data={app:'wywiad-labnuk',format:1,exported:new Date().toISOString(),list:DB.list};
  const name=`wywiady-${new Date().toISOString().slice(0,10)}.json`;const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
